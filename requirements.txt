@@ -1,0 +1,6 @@
+numpy==1.24.3
+pandas==2.0.3
+Flask==2.3.3
+Flask-CORS==4.0.0
+pyodbc==4.0.39
+requests==2.31.0

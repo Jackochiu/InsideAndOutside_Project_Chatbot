@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能資料庫建置系統 - 易拉展</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+            line-height: 1.4;
+            background: #000;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* 易拉展容器 - 62cm x 144.5cm */
+        .container {
+            width: 62cm;
+            height: 144.5cm;
+            margin: 0 auto;
+            background: linear-gradient(180deg, 
+                #001446 0%, 
+                #002a5c 20%,
+                #1a3d6b 35%,
+                #4B2C7C 50%,
+                #764ba2 70%,
+                #A855A0 85%,
+                #C12790 100%);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* 背景光效 */
+        .container::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(0, 174, 239, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(193, 39, 144, 0.15) 0%, transparent 50%);
+            animation: bgShift 15s infinite ease-in-out;
+        }
+        
+        @keyframes bgShift {
+            0%, 100% { transform: translateX(-25%); }
+            50% { transform: translateX(0%); }
+        }
+        
+        /* Logo區域 */
+        .header {
+            background: transparent;
+            color: white;
+            padding: 1.2cm 1.5cm 0.6cm;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header h1 {
+            font-size: 3.8cm;
+            margin-bottom: 0.3cm;
+            text-shadow: 
+                3px 3px 10px rgba(0, 0, 0, 0.7),
+                0 0 30px rgba(0, 174, 239, 0.5);
+            position: relative;
+            z-index: 1;
+            font-weight: bold;
+        }
+        
+        .header .subtitle {
+            font-size: 2.4cm;
+            opacity: 0.95;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+            color: #FFD700;
+            text-shadow: 
+                2px 2px 8px rgba(0, 0, 0, 0.7),
+                0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .main-content {
+            padding: 0.7cm 1.6cm;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .section {
+            margin-bottom: 0.9cm;
+        }
+        
+        .hero-title {
+            font-size: 2.2cm;
+            color: white;
+            margin-bottom: 0.7cm;
+            font-weight: bold;
+            text-align: center;
+            position: relative;
+            text-shadow: 
+                2px 2px 6px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(0, 174, 239, 0.6);
+        }
+        
+        .hero-title::after {
+            content: '';
+            display: block;
+            width: 3.5cm;
+            height: 0.15cm;
+            background: linear-gradient(90deg, #00AEEF, #C12790);
+            margin: 0.4cm auto 0;
+            border-radius: 0.1cm;
+            box-shadow: 0 0 10px rgba(0, 174, 239, 0.6);
+        }
+        
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 0.6cm;
+            align-items: center;
+            margin: 0.7cm 0;
+            background: rgba(248, 252, 255, 0.95);
+            padding: 0.9cm;
+            border-radius: 0.6cm;
+            border: 3px solid rgba(0, 174, 239, 0.5);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .comparison-side {
+            background: white;
+            padding: 0.8cm;
+            border-radius: 0.5cm;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-height: 4cm;
+        }
+        
+        .old-way {
+            border: 3px solid #ffcdd2;
+        }
+        
+        .new-way {
+            border: 3px solid #00AEEF;
+            box-shadow: 0 8px 25px rgba(0, 174, 239, 0.3);
+        }
+        
+        .comparison-icon {
+            text-align: center;
+            font-size: 3.5cm;
+            color: #FFD700;
+            font-weight: bold;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+        }
+        
+        .box-title {
+            font-size: 2.2cm;
+            margin-bottom: 0.6cm;
+            font-weight: bold;
+            padding-bottom: 0.4cm;
+            border-bottom: 3px solid;
+            text-align: center;
+        }
+        
+        .old-way .box-title {
+            color: #d32f2f;
+            border-color: #ffcdd2;
+        }
+        
+        .new-way .box-title {
+            color: #0071c5;
+            border-color: #bbdefb;
+        }
+        
+        .box-content {
+            text-align: left;
+        }
+        
+        .box-content ul {
+            list-style: none;
+        }
+        
+        .box-content li {
+            margin-bottom: 0.4cm;
+            padding-left: 0.9cm;
+            position: relative;
+            font-size: 0.95cm;
+            line-height: 1.35;
+        }
+        
+        .box-content li:before {
+            position: absolute;
+            left: 0;
+            font-size: 1.2cm;
+            font-weight: bold;
+        }
+        
+        .old-way .box-content li:before {
+            content: "✗";
+            color: #d32f2f;
+        }
+        
+        .new-way .box-content li:before {
+            content: "✓";
+            color: #0071c5;
+        }
+        
+        .stats-section {
+            background: linear-gradient(135deg, rgba(0, 113, 197, 0.92) 0%, rgba(118, 75, 162, 0.92) 100%);
+            padding: 1.1cm 1.3cm;
+            margin: 0 -1.6cm 0.9cm;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .stats-section::before {
+            content: '';
+            position: absolute;
+            width: 13cm;
+            height: 13cm;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            bottom: -2cm;
+            left: -2cm;
+        }
+        
+        .stats-title {
+            text-align: center;
+            font-size: 2.2cm;
+            margin-bottom: 0.9cm;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+            text-shadow: 
+                2px 2px 6px rgba(0, 0, 0, 0.7),
+                0 0 20px rgba(0, 174, 239, 0.5);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.6cm;
+            margin-bottom: 1.1cm;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.2);
+            padding: 0.8cm 0.6cm;
+            border-radius: 0.6cm;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.4);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-number {
+            display: block;
+            font-size: 2.6cm;
+            font-weight: bold;
+            margin-bottom: 0.4cm;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.5);
+        }
+        
+        .stat-label {
+            font-size: 1.05cm;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+        
+        .time-comparison {
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+            padding: 0.9cm;
+            border-radius: 0.6cm;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(5px);
+        }
+        
+        .time-old {
+            font-size: 1.35cm;
+            margin-bottom: 0.5cm;
+            font-weight: 600;
+        }
+        
+        .time-old strong {
+            color: #FFD700;
+            font-size: 1.5cm;
+        }
+        
+        .time-arrow {
+            font-size: 2.8cm;
+            color: #FFD700;
+            margin: 0.4cm 0;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+        }
+        
+        .time-new {
+            font-size: 1.35cm;
+            font-weight: 600;
+            margin-bottom: 0.4cm;
+        }
+        
+        .time-new strong {
+            color: #FFD700;
+            font-size: 1.5cm;
+        }
+        
+        .time-saved {
+            font-size: 1.3cm;
+            color: #FFD700;
+            font-weight: bold;
+            margin-top: 0.5cm;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .benefit-section {
+            margin-bottom: 0.9cm;
+        }
+        
+        .benefit-title {
+            text-align: center;
+            font-size: 2.2cm;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 0.7cm;
+            text-shadow: 
+                2px 2px 6px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(193, 39, 144, 0.6);
+        }
+        
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6cm;
+        }
+        
+        .benefit-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            padding: 0.8cm;
+            border-radius: 0.6cm;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            border: 3px solid rgba(118, 75, 162, 0.5);
+        }
+        
+        .benefit-icon {
+            font-size: 2cm;
+            margin-bottom: 0.4cm;
+            color: #764ba2;
+            font-weight: bold;
+        }
+        
+        .benefit-card h3 {
+            font-size: 1.25cm;
+            color: #0071c5;
+            margin-bottom: 0.35cm;
+        }
+        
+        .benefit-card p {
+            font-size: 0.9cm;
+            color: #555;
+            line-height: 1.35;
+        }
+        
+        .ai-section {
+            background: linear-gradient(135deg, rgba(118, 75, 162, 0.9) 0%, rgba(193, 39, 144, 0.85) 100%);
+            padding: 1.1cm;
+            margin: 0 -1.6cm 0.9cm;
+            border-radius: 0;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .ai-title {
+            text-align: center;
+            font-size: 2.2cm;
+            font-weight: bold;
+            margin-bottom: 0.4cm;
+            text-shadow: 
+                2px 2px 6px rgba(0, 0, 0, 0.7),
+                0 0 20px rgba(255, 255, 255, 0.3);
+        }
+        
+        .ai-subtitle {
+            text-align: center;
+            font-size: 1.1cm;
+            margin-bottom: 0.9cm;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .ai-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6cm;
+            margin-bottom: 0.9cm;
+        }
+        
+        .ai-card {
+            background: rgba(255,255,255,0.15);
+            padding: 0.8cm;
+            border-radius: 0.6cm;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .ai-card-icon {
+            font-size: 1.6cm;
+            margin-bottom: 0.35cm;
+            font-weight: bold;
+            color: #FFD700;
+        }
+        
+        .ai-card h3 {
+            font-size: 1.2cm;
+            margin-bottom: 0.35cm;
+        }
+        
+        .ai-card p {
+            font-size: 0.9cm;
+            line-height: 1.35;
+            opacity: 0.95;
+        }
+        
+        .highlight-box {
+            background: rgba(0,0,0,0.25);
+            padding: 0.8cm;
+            border-radius: 0.6cm;
+            border: 3px solid #FFD700;
+            backdrop-filter: blur(5px);
+        }
+        
+        .highlight-box h3 {
+            font-size: 1.4cm;
+            margin-bottom: 0.5cm;
+            text-align: center;
+            color: #FFD700;
+        }
+        
+        .highlight-content p {
+            font-size: 1cm;
+            line-height: 1.4;
+            margin-bottom: 0.35cm;
+        }
+        
+        .highlight-final {
+            text-align: center;
+            font-size: 1.2cm;
+            font-weight: bold;
+            margin-top: 0.5cm;
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, rgba(0, 113, 197, 0.92) 0%, rgba(0, 149, 217, 0.88) 100%);
+            padding: 1.1cm;
+            margin: 0 -1.6cm 0.9cm;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .cta-title {
+            font-size: 2cm;
+            font-weight: bold;
+            margin-bottom: 0.6cm;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.5);
+        }
+        
+        .cta-text {
+            font-size: 1.6cm;
+            margin-bottom: 0.7cm;
+            line-height: 1.45;
+        }
+        
+        .cta-text strong {
+            font-size: 1.8cm;
+            color: #FFD700;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: #FFD700;
+            color: #001446;
+            padding: 0.5cm 1.2cm;
+            border-radius: 0.5cm;
+            text-decoration: none;
+            font-size: 1.25cm;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+        
+        .usecase-section {
+            margin-bottom: 0.9cm;
+        }
+        
+        .usecase-title {
+            text-align: center;
+            font-size: 2.2cm;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 0.4cm;
+            text-shadow: 
+                2px 2px 6px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(0, 174, 239, 0.6);
+        }
+        
+        .usecase-subtitle {
+            text-align: center;
+            font-size: 1.2cm;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0.7cm;
+            font-weight: 500;
+        }
+        
+        .usecase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6cm;
+        }
+        
+        .usecase-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 0.6cm;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            border: 3px solid rgba(0, 174, 239, 0.5);
+        }
+        
+        .usecase-number {
+            background: linear-gradient(135deg, #764ba2, #C12790);
+            color: white;
+            padding: 0.35cm;
+            font-size: 1.1cm;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .usecase-card-title {
+            font-size: 1.2cm;
+            color: #0071c5;
+            padding: 0.5cm;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .usecase-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .usecase-description {
+            padding: 0.6cm;
+            background: #f8f9fa;
+        }
+        
+        .usecase-description p {
+            font-size: 0.85cm;
+            line-height: 1.35;
+            margin-bottom: 0.35cm;
+            color: #333;
+        }
+        
+        .usecase-solution {
+            color: #0071c5;
+            font-weight: 600;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, rgba(0, 20, 70, 0.97) 0%, rgba(0, 30, 90, 0.95) 100%);
+            color: white;
+            text-align: center;
+            padding: 0.6cm 1.1cm;
+            position: relative;
+            z-index: 10;
+            margin-top: 0;
+        }
+        
+        .footer-logo {
+            font-size: 1.8cm;
+            font-weight: bold;
+            margin-bottom: 0.2cm;
+            text-shadow: 
+                2px 2px 6px rgba(0, 0, 0, 0.7),
+                0 0 15px rgba(0, 174, 239, 0.5);
+        }
+        
+        .footer p {
+            font-size: 1.05cm;
+            line-height: 1.3;
+            margin: 0.15cm 0;
+        }
+        
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .container {
+                page-break-after: avoid;
+            }
+        }
+        
+        @page {
+            size: 62cm 144.5cm;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>AI智能資料庫建置系統</h1>
+            <div class="subtitle">革命性效率提升</div>
+        </div>
+        
+        <div class="main-content">
+            <!-- CTA Section - 移到最前面 -->
+            <div class="cta-section" style="margin-bottom: 1.2cm;">
+                <div class="cta-title">立即體驗AI智能建置系統</div>
+                <div class="cta-text">
+                    支援9大主要MOSFET製造商品牌<br>
+                    <strong>Diodes | Infineon | IXYS | Nexperia | ONSemi | Panjit | ST | Vishay | Wolfspeed</strong>
+                </div>
+            </div>
+            
+            <!-- Comparison Section -->
+            <section class="section">
+                <div class="hero-title">傳統建置 vs AI智能建置</div>
+                
+                <div class="comparison-container">
+                    <div class="comparison-side old-way">
+                        <div class="box-title">❌ 傳統人工建置</div>
+                    </div>
+                    
+                    <div class="comparison-icon">
+                        →
+                    </div>
+                    
+                    <div class="comparison-side new-way">
+                        <div class="box-title">✅ AI全自動建置</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <div class="stats-title">關鍵效益指標</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">90%</span>
+                        <div class="stat-label">人力成本節省</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">99%</span>
+                        <div class="stat-label">時間成本縮短</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">24/7</span>
+                        <div class="stat-label">全天候運作</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" style="font-size: 1.8cm;">自然語言</span>
+                        <div class="stat-label">對話式查詢</div>
+                    </div>
+                </div>
+                
+                <div class="time-comparison">
+                    <div class="time-old">
+                        傳統方式建置時間<strong>以年為單位</strong>
+                    </div>
+                    <div class="time-arrow">↓</div>
+                    <div class="time-new">
+                        AI系統僅需 <strong>2-3 天</strong>完成 11,000 筆資料
+                    </div>
+                    <div class="time-saved">
+                        大幅縮短建置時程！
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Benefits Section -->
+            <section class="section benefit-section">
+                <div class="benefit-title">六大核心優勢</div>
+                <div class="benefit-grid">
+                    <div class="benefit-card">
+                        <div class="benefit-icon">人力</div>
+                        <h3>大幅節省人力</h3>
+                        <p>無需專人手動整理，AI自動完成數據處理，一人管理全系統</p>
+                    </div>
+                    
+                    <div class="benefit-card">
+                        <div class="benefit-icon">效率</div>
+                        <h3>效率飛躍提升</h3>
+                        <p>從以年為單位縮短至以天為單位，快速上線投入使用</p>
+                    </div>
+                    
+                    <div class="benefit-card">
+                        <div class="benefit-icon">協作</div>
+                        <h3>降低溝通成本</h3>
+                        <p>不需跨部門協調，AI自主處理，零溝通障礙</p>
+                    </div>
+                    
+                    <div class="benefit-card">
+                        <div class="benefit-icon">精準</div>
+                        <h3>精準度保證</h3>
+                        <p>AI智能比對驗證，查詢時間減少90%</p>
+                    </div>
+                    
+                    <div class="benefit-card">
+                        <div class="benefit-icon">擴充</div>
+                        <h3>可輕鬆擴充</h3>
+                        <p>AI建置資料庫, 可輕鬆擴充至其他產品</p>
+                    </div>
+                    
+                    <div class="benefit-card">
+                        <div class="benefit-icon">成本</div>
+                        <h3>成本大幅降低</h3>
+                        <p>節省90%人力成本，投資回報率極高</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- AI Power Section -->
+            <div class="ai-section" style="margin-bottom: 0;">
+                <div class="ai-title">AI後台智能核心 -- Intel OpenVINO</div>
+                <div style="text-align: center; margin-top: 0.5cm; margin-left: -1.1cm; margin-right: -1.1cm; margin-bottom: 0;">
+                    <img src="IntelOV.png" alt="Intel OpenVINO" style="width: 96%; height: auto; border-radius: 0.3cm; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); display: block; margin: 0 auto;">
+                </div>
+            </div>
+            
+            
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-logo">WT MICROELECTRONICS</div>
+            <p style="font-size: 1.2cm;">智能替代料查詢系統 - 讓AI為您的業務加速</p>
+            <p style="font-size: 1cm; opacity: 0.8;">
+                © 2025 All Rights Reserved
+            </p>
+        </div>
+    </div>
+</body>
+</html>

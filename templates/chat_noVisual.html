@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI With SQL Database</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- ✅ 新增：SheetJS 庫支援 Excel 導出 -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #6f42c1;
+            --primary-light: #9a7dd6;
+            --primary-dark: #5a3799;
+            --accent-color: #20c997;
+            --text-color: #495057;
+            --bg-light: #f8f9fa;
+        }
+        
+        body {
+            color: var(--text-color);
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+        }
+        
+        .header-section {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            flex-shrink: 0;
+        }
+        
+        .logo {
+            max-height: 60px;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .logo {
+                max-height: 45px;
+            }
+            
+            .logo-container {
+                gap: 10px;
+            }
+        }
+        
+        .app-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #000000;
+            margin: 0;
+        }
+        
+        /* ✅ 優化：資料庫總筆數樣式 - 更大更醒目 */
+        .database-stats {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .database-stats .badge {
+            padding: 16px 28px;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 30px;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 12px rgba(111, 66, 193, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .database-stats .badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(111, 66, 193, 0.4);
+        }
+        
+        .database-stats .badge i {
+            font-size: 1.4rem;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @media (max-width: 768px) {
+            .database-stats {
+                justify-content: center;
+                margin-top: 10px;
+            }
+            
+            .database-stats .badge {
+                padding: 12px 20px;
+                font-size: 1.1rem;
+            }
+            
+            .database-stats .badge i {
+                font-size: 1.2rem;
+                margin-right: 8px;
+            }
+        }
+        
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message.assistant {
+            justify-content: flex-start;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 15px;
+            position: relative;
+        }
+        
+        .message.user .message-content {
+            background-color: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.assistant .message-content {
+            background-color: #e9ecef;
+            color: var(--text-color);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: 0 10px;
+            flex-shrink: 0;
+        }
+        
+        .message.user .message-avatar {
+            background-color: var(--primary-light);
+            color: white;
+            order: 2;
+        }
+        
+        .message.assistant .message-avatar {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .chat-input-area {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+        
+        .chat-input-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            border: 2px solid #dee2e6;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
+        }
+        
+        .send-btn, .clear-btn {
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .send-btn {
+            background-color: var(--primary-color);
+        }
+        
+        .send-btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .clear-btn {
+            background-color: #6c757d;
+        }
+        
+        .clear-btn:hover:not(:disabled) {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .send-btn:disabled, .clear-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 15px 20px;
+            background-color: #e9ecef;
+            border-radius: 15px;
+            border-bottom-left-radius: 5px;
+            max-width: 70px;
+        }
+        
+        .typing-indicator.show {
+            display: inline-block;
+        }
+        
+        .typing-indicator span {
+            height: 10px;
+            width: 10px;
+            background-color: var(--text-color);
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .suggestions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .suggestion-chip {
+            background-color: #e9ecef;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .suggestion-chip:hover {
+            background-color: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+        }
+        
+        /* ✅ 優化：表格響應式 */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+        
+        .result-table {
+            width: 100%;
+            font-size: 0.85rem;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        
+        .result-table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 8px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .result-table td {
+            padding: 8px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .result-table tr:nth-child(even) {
+            background-color: rgba(111, 66, 193, 0.05);
+        }
+        
+        .result-table tr:hover {
+            background-color: rgba(111, 66, 193, 0.1);
+        }
+        
+        .similarity-badge {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+        
+        .similarity-high {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .similarity-medium {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+        
+        .similarity-low {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+        
+        /* ✅ 新增：Excel 導出按鈕樣式 */
+        .export-excel-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .export-excel-btn:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        }
+        
+        .export-excel-btn i {
+            font-size: 1.1rem;
+        }
+        
+        /* ✅ 新增：導出成功提示 */
+        .export-toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease-out;
+            transition: opacity 0.3s;
+        }
+        
+        .export-toast i {
+            font-size: 1.3rem;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .welcome-message i {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        /* ✅ 新增：廠商 Logo 區域 */
+        .manufacturer-logos {
+            background: white;
+            padding: 20px 0;
+            border-top: 1px solid #e0e0e0;
+            flex-shrink: 0;
+        }
+        
+        .manufacturer-logos h6 {
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .logos-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+        
+        .manufacturer-logo {
+            height: 40px;
+            width: auto;
+            object-fit: contain;
+            opacity: 0.7;
+            transition: all 0.3s;
+            filter: grayscale(100%);
+        }
+        
+        .manufacturer-logo:hover {
+            opacity: 1;
+            filter: grayscale(0%);
+            transform: scale(1.1);
+        }
+        
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .app-title {
+                font-size: 1.2rem;
+            }
+            
+            .chat-input-form {
+                flex-wrap: wrap;
+            }
+            
+            .chat-input {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .send-btn, .clear-btn {
+                flex: 1;
+            }
+            
+            .logos-container {
+                gap: 15px;
+            }
+            
+            .manufacturer-logo {
+                height: 30px;
+            }
+            
+            .result-table {
+                font-size: 0.75rem;
+            }
+            
+            .result-table th,
+            .result-table td {
+                padding: 6px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-3 col-6">
+                    <div class="logo-container">
+					    <img src="/static/intel_logo.png" alt="Intel" class="logo">
+                        <img src="/static/WTF.png" alt="WT Microelectronics" class="logo">
+                    </div>
+                </div>
+                <div class="col-md-6 col-12 text-center">
+                    <h1 class="app-title">AI With SQL Database</h1>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="database-stats">
+                        <span class="badge bg-primary">
+                            <i class="fas fa-database"></i> 
+                            資料庫總筆數: <span id="totalRecords">載入中...</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <i class="fas fa-robot"></i>
+                <h3>您好!我是 MOSFET 查詢助手</h3>
+                <p>我可以幫您查詢 MOSFET 替代料號、規格比較等資訊</p>
+                <p>試試以下問題:</p>
+            </div>
+            <div class="suggestions" id="suggestions">
+                <div class="suggestion-chip" onclick="window.chatApp.sendSuggestion('請幫我找跟 Diodes 2N7002 相似的料號')">
+                    找 2N7002 的替代料
+                </div>
+                <div class="suggestion-chip" onclick="window.chatApp.sendSuggestion('請列出應用是 Motor control 的料號')">
+                    Motor control 應用
+                </div>
+                <div class="suggestion-chip" onclick="window.chatApp.sendSuggestion('請找 Vds 大於 60V 的 N-Channel MOSFET')">
+                    高壓 MOSFET
+                </div>
+                <div class="suggestion-chip" onclick="window.chatApp.sendSuggestion('請找 SOT-23 封裝的 P-Channel MOSFET')">
+                    SOT-23 封裝
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input-area">
+            <form class="chat-input-form" id="chatForm">
+                <input 
+                    type="text" 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="輸入您的問題,例如:請幫我找跟 2N7002 相似的料號..."
+                    autocomplete="off"
+                >
+                <button type="button" class="clear-btn" id="clearBtn">
+                    <i class="fas fa-trash-alt"></i> 清除
+                </button>
+                <button type="submit" class="send-btn" id="sendBtn">
+                    <i class="fas fa-paper-plane"></i> 發送
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ✅ 新增：廠商 Logo 區域 -->
+    <div class="manufacturer-logos">
+        <h6>支援的 MOSFET 製造商</h6>
+        <div class="logos-container">
+            <img src="/static/diodes_logo.png" alt="Diodes" class="manufacturer-logo" title="Diodes">
+            <img src="/static/infineon_logo.png" alt="Infineon" class="manufacturer-logo" title="Infineon">
+            <img src="/static/IXYS_logo.png" alt="IXYS" class="manufacturer-logo" title="IXYS">
+            <img src="/static/nexperia_logo.png" alt="Nexperia" class="manufacturer-logo" title="Nexperia">
+            <img src="/static/onsemi_logo.png" alt="ONSemi" class="manufacturer-logo" title="ONSemi">
+            <img src="/static/panjit_logo.png" alt="Panjit" class="manufacturer-logo" title="Panjit">
+            <img src="/static/ST_logo.png" alt="STMicroelectronics" class="manufacturer-logo" title="STMicroelectronics">
+            <img src="/static/vishay_logo.png" alt="Vishay" class="manufacturer-logo" title="Vishay">
+            <img src="/static/wolfspeed_logo.png" alt="Wolfspeed" class="manufacturer-logo" title="Wolfspeed">
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 載入資料庫總筆數
+        async function loadDatabaseStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                document.getElementById('totalRecords').textContent = data.total.toLocaleString();
+            } catch (error) {
+                console.error('載入資料庫統計失敗:', error);
+                document.getElementById('totalRecords').textContent = 'N/A';
+            }
+        }
+
+        // 頁面載入時獲取資料庫統計
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDatabaseStats();
+            
+            // 清除按鈕功能
+            const clearBtn = document.getElementById('clearBtn');
+            clearBtn.addEventListener('click', () => {
+                if (window.chatApp) {
+                    window.chatApp.clearMessages();
+                }
+            });
+        });
+    </script>
+    <script src="/static/chatbot.js"></script>
+</body>
+</html>

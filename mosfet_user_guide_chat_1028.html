@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOSFET 替代料智能查詢系統 - 使用者指南</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --intel-blue: #0071c5;
+            --intel-dark-blue: #003c71;
+            --intel-light-blue: #00c7fd;
+            --intel-gray: #5a5a5a;
+            --intel-light-gray: #f5f5f5;
+            --success-green: #28a745;
+            --warning-orange: #ff9800;
+            --accent-cyan: #00bcd4;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--intel-gray);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 113, 197, 0.15);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--intel-blue) 0%, var(--intel-dark-blue) 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .version {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            z-index: 2;
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--intel-light-gray);
+            padding: 20px;
+            border-bottom: 3px solid var(--intel-blue);
+        }
+
+        .nav-items {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .nav-item {
+            background: white;
+            color: var(--intel-blue);
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid var(--intel-blue);
+        }
+
+        .nav-item:hover {
+            background: var(--intel-blue);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 113, 197, 0.3);
+        }
+
+        /* Content */
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            color: var(--intel-dark-blue);
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--intel-blue);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title .icon {
+            width: 50px;
+            height: 50px;
+            background: var(--intel-blue);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+
+        .subsection {
+            margin: 30px 0;
+        }
+
+        .subsection-title {
+            color: var(--intel-blue);
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-left: 15px;
+            border-left: 4px solid var(--intel-light-blue);
+        }
+
+        /* Flow Diagram */
+        .flow-container {
+            background: var(--intel-light-gray);
+            padding: 40px;
+            border-radius: 12px;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .flow-step {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 113, 197, 0.15);
+            position: relative;
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: backwards;
+        }
+
+        .flow-step:nth-child(1) { animation-delay: 0.1s; }
+        .flow-step:nth-child(2) { animation-delay: 0.2s; }
+        .flow-step:nth-child(3) { animation-delay: 0.3s; }
+        .flow-step:nth-child(4) { animation-delay: 0.4s; }
+        .flow-step:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .flow-step::after {
+            content: '↓';
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2em;
+            color: var(--intel-blue);
+            font-weight: bold;
+        }
+
+        .flow-step:last-child::after {
+            content: '🔄';
+            bottom: -40px;
+            font-size: 1.5em;
+        }
+
+        .flow-step-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .flow-step-number {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--intel-blue) 0%, var(--intel-light-blue) 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+
+        .flow-step-title {
+            color: var(--intel-dark-blue);
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+
+        .flow-step-content {
+            padding-left: 60px;
+            color: var(--intel-gray);
+            line-height: 1.8;
+        }
+
+        .flow-detail {
+            background: var(--intel-light-gray);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 3px solid var(--intel-light-blue);
+        }
+
+        .flow-detail strong {
+            color: var(--intel-blue);
+        }
+
+        /* Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 113, 197, 0.1);
+            border-top: 4px solid var(--intel-blue);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 113, 197, 0.2);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--intel-blue) 0%, var(--intel-light-blue) 100%);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            color: var(--intel-dark-blue);
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .feature-description {
+            color: var(--intel-gray);
+            line-height: 1.6;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid var(--intel-light-blue);
+        }
+
+        .code-block .keyword {
+            color: #569cd6;
+        }
+
+        .code-block .string {
+            color: #ce9178;
+        }
+
+        .code-block .comment {
+            color: #6a9955;
+            font-style: italic;
+        }
+
+        /* Example Box */
+        .example-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid var(--intel-blue);
+        }
+
+        .example-title {
+            color: var(--intel-dark-blue);
+            font-weight: 600;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .example-content {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        /* Tech Stack */
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tech-badge {
+            background: var(--intel-blue);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Table */
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 113, 197, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .spec-table th {
+            background: var(--intel-blue);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .spec-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .spec-table tr:hover {
+            background: var(--intel-light-gray);
+        }
+
+        /* Alert Box */
+        .alert {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            color: #1565c0;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            border-left: 4px solid var(--success-green);
+            color: #2e7d32;
+        }
+
+        .alert-warning {
+            background: #fff3e0;
+            border-left: 4px solid var(--warning-orange);
+            color: #e65100;
+        }
+
+        .alert-icon {
+            font-size: 1.5em;
+            flex-shrink: 0;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--intel-dark-blue);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 5px 0;
+            opacity: 0.9;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-step-content {
+                padding-left: 0;
+            }
+        }
+
+        /* Scroll Indicator */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--intel-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.5em;
+            box-shadow: 0 4px 12px rgba(0, 113, 197, 0.3);
+            transition: all 0.3s;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .scroll-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top:hover {
+            background: var(--intel-dark-blue);
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="version">v2.0.0</div>
+            <h1>🔧 MOSFET 替代料智能查詢系統</h1>
+            <div class="subtitle">基於 AI 的電子元件智能替代方案平台</div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav">
+            <div class="nav-items">
+                <a href="#overview" class="nav-item">系統概述</a>
+                <a href="#architecture" class="nav-item">系統架構</a>
+                <a href="#workflow" class="nav-item">作業流程</a>
+                <a href="#features" class="nav-item">功能特色</a>
+                <a href="#usage" class="nav-item">使用說明</a>
+                <a href="#tech" class="nav-item">技術規格</a>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Section 1: Overview -->
+            <section id="overview" class="section">
+                <h2 class="section-title">
+                    <span class="icon">📋</span>
+                    系統概述
+                </h2>
+                
+                <p style="font-size: 1.1em; line-height: 1.8; margin-bottom: 20px;">
+                    本系統是一套專為電子工程師設計的 <strong>MOSFET 替代料智能查詢平台</strong>，整合了 AI 自然語言處理、資料庫查詢引擎、以及前端智能過濾技術，能夠快速、準確地為工程師找到最適合的替代元件。
+                </p>
+
+                <div class="alert alert-info">
+                    <span class="alert-icon">💡</span>
+                    <div>
+                        <strong>系統核心價值：</strong><br>
+                        透過 AI 理解工程師的查詢意圖，自動生成精確的 SQL 查詢指令，並在前端進行智能封裝過濾，確保查詢結果完全符合需求規格。
+                    </div>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-title">AI 智能解析</div>
+                        <div class="feature-description">
+                            採用 LLM AI 模型，理解自然語言查詢，自動識別查詢類型（find_similar、list_parts、compare、explain）
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🗄️</div>
+                        <div class="feature-icon">🗄️</div>
+                        <div class="feature-title">高效資料庫引擎</div>
+                        <div class="feature-description">
+                            SQL Server 連接池技術，支援併發查詢、自動重試機制、以及超過 20 種規格參數的精確篩選
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <div class="feature-title">前端智能過濾</div>
+                        <div class="feature-description">
+                            針對封裝規格進行標準化處理和智能匹配，解決資料庫中封裝命名不一致的問題
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-title">視覺化分析</div>
+                        <div class="feature-description">
+                            提供互動式圖表、相似度評分、兼容性檢查、以及規格比較功能，輔助決策
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Architecture -->
+            <section id="architecture" class="section">
+                <h2 class="section-title">
+                    <span class="icon">🏗️</span>
+                    系統架構
+                </h2>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">三層式架構設計</h3>
+                    
+                    <div class="tech-stack">
+                        <div class="tech-badge">🎨 前端層：HTML5 + JavaScript ES6</div>
+                        <div class="tech-badge">⚙️ 後端層：Python Flask + LLM Model</div>
+                        <div class="tech-badge">🗄️ 資料層：SQL Server + ODBC Driver 18</div>
+                    </div>
+
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th>架構層</th>
+                                <th>技術元件</th>
+                                <th>核心功能</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>前端層</strong></td>
+                                <td>chatbot.js (MOSFETChatbot 類別)</td>
+                                <td>
+                                    • 使用者介面處理<br>
+                                    • AI 意圖解析請求<br>
+                                    • 封裝標準化與過濾<br>
+                                    • 資料視覺化呈現
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>中介層</strong></td>
+                                <td>Flask API Routes</td>
+                                <td>
+                                    • /api/parse-intent (AI 解析)<br>
+                                    • /api/search (資料查詢)<br>
+                                    • /api/advanced-search (進階查詢)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>AI 層</strong></td>
+                                <td>LLM AI Model</td>
+                                <td>
+                                    • 自然語言理解<br>
+                                    • 查詢意圖分類<br>
+                                    • 參數提取與驗證
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>資料層</strong></td>
+                                <td>SQL Server Database</td>
+                                <td>
+                                    • MOSFET 規格資料庫<br>
+                                    • 連接池管理<br>
+                                    • 複雜 SQL 查詢執行
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">資料庫連接池機制</h3>
+                    
+                    <div class="code-block">
+<span class="keyword">class</span> ConnectionPool:
+    <span class="keyword">def</span> __init__(self, connection_string, pool_size=<span class="string">5</span>):
+        <span class="comment"># 初始化連接池，預設 5 個連接</span>
+        self._pool = Queue(maxsize=pool_size)
+        
+    <span class="keyword">def</span> get_connection(self, timeout=<span class="string">30</span>):
+        <span class="comment"># 從池中獲取連接，自動檢測連接有效性</span>
+        conn = self._pool.get(timeout=timeout)
+        
+    <span class="keyword">def</span> return_connection(self, conn):
+        <span class="comment"># 回收連接，自動回滾未提交事務</span>
+        conn.rollback()
+        self._pool.put(conn)
+                    </div>
+
+                    <div class="alert alert-success">
+                        <span class="alert-icon">✅</span>
+                        <div>
+                            <strong>連接池優勢：</strong><br>
+                            • 減少連接建立時間（從 2-3 秒降至 10 毫秒）<br>
+                            • 支援併發查詢（最多 5 個同時請求）<br>
+                            • 自動錯誤恢復與重試機制
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Workflow -->
+            <section id="workflow" class="section">
+                <h2 class="section-title">
+                    <span class="icon">🔄</span>
+                    完整查詢流程
+                </h2>
+
+                <div class="flow-container">
+                    <div class="flow-diagram">
+                        <!-- Step 1 -->
+                        <div class="flow-step">
+                            <div class="flow-step-header">
+                                <div class="flow-step-number">1</div>
+                                <div class="flow-step-title">使用者輸入查詢</div>
+                            </div>
+                            <div class="flow-step-content">
+                                <p>使用者透過聊天介面輸入自然語言查詢</p>
+                                <div class="flow-detail">
+                                    <strong>範例：</strong><br>
+                                    • "找 2N7002 的替代料"<br>
+                                    • "列出 Infineon 的 TO-263 封裝 N-Channel MOSFET"<br>
+                                    • "比較 IRF540 和 IRF640"
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="flow-step">
+                            <div class="flow-step-header">
+                                <div class="flow-step-number">2</div>
+                                <div class="flow-step-title">AI 意圖解析</div>
+                            </div>
+                            <div class="flow-step-content">
+                                <p>前端呼叫 <code>/api/parse-intent</code>，後端使用 LLM Model 解析查詢</p>
+                                <div class="flow-detail">
+                                    <strong>解析輸出：</strong><br>
+                                    • <strong>type</strong>：查詢類型 (find_similar / list_parts / compare / explain)<br>
+                                    • <strong>parameters</strong>：提取的規格參數（料號、製造商、封裝、極性、Vds、Ids 等）<br>
+                                    • <strong>confidence</strong>：信心分數 (0-1)<br>
+                                    • <strong>reasoning</strong>：解析理由
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="flow-step">
+                            <div class="flow-step-header">
+                                <div class="flow-step-number">3</div>
+                                <div class="flow-step-title">後端 SQL 查詢</div>
+                            </div>
+                            <div class="flow-step-content">
+                                <p>根據解析結果，後端生成並執行 SQL 查詢指令</p>
+                                <div class="flow-detail">
+                                    <strong>SQL 生成邏輯：</strong><br>
+                                    • <strong>find_similar</strong>：查詢指定料號 → 取得規格 → 查詢相似規格的其他料號<br>
+                                    • <strong>list_parts</strong>：根據 parameters 組合 WHERE 條件（Manufacturer、Polarity、Vds、Package 等）<br>
+                                    • <strong>compare</strong>：分別查詢多個料號並合併結果
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="flow-step">
+                            <div class="flow-step-header">
+                                <div class="flow-step-number">4</div>
+                                <div class="flow-step-title">前端封裝過濾</div>
+                            </div>
+                            <div class="flow-step-content">
+                                <p>若查詢包含 <code>package</code> 參數，前端執行二次過濾</p>
+                                <div class="flow-detail">
+                                    <strong>標準化流程：</strong><br>
+                                    1. 將使用者輸入的封裝名稱標準化（例如：<code>TO263 → TO-263</code>）<br>
+                                    2. 將資料庫中每筆資料的封裝欄位標準化<br>
+                                    3. 執行字串完全匹配<br>
+                                    4. 過濾出符合的結果
+                                </div>
+                                <div class="flow-detail" style="margin-top: 10px; background: #fff3e0; border-left-color: #ff9800;">
+                                    <strong>⚠️ 為何需要前端過濾？</strong><br>
+                                    資料庫中封裝欄位命名不統一（例如：TO-263、TO263、TO263-3、TO-263AB），後端 SQL LIKE 查詢容易誤判。前端標準化後能確保精確匹配。
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 5 -->
+                        <div class="flow-step">
+                            <div class="flow-step-header">
+                                <div class="flow-step-number">5</div>
+                                <div class="flow-step-title">結果呈現與互動</div>
+                            </div>
+                            <div class="flow-step-content">
+                                <p>前端根據查詢類型，選擇適當的呈現方式</p>
+                                <div class="flow-detail">
+                                    <strong>呈現模式：</strong><br>
+                                    • <strong>替代料查詢</strong>：顯示表格 + 相似度評分 + (選擇性) 規格分佈圖<br>
+                                    • <strong>規格篩選</strong>：顯示表格 + (選擇性) 統計圖表<br>
+                                    • <strong>料號比較</strong>：雷達圖 + 詳細規格對照表 + 兼容性檢查<br>
+                                    • <strong>概念解釋</strong>：純文字說明
+                                </div>
+                                <div class="flow-detail" style="margin-top: 10px;">
+                                    <strong>智能視覺化判斷：</strong><br>
+                                    系統會根據結果數量自動決定是否使用圖表（≥30 筆資料時啟用）
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info" style="margin-top: 40px;">
+                        <span class="alert-icon">🔄</span>
+                        <div>
+                            <strong>循環機制：</strong><br>
+                            系統會記錄每次查詢的結果，使用者可以基於上次結果進行進一步篩選或調整，形成連續對話流程。
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Features -->
+            <section id="features" class="section">
+                <h2 class="section-title">
+                    <span class="icon">⭐</span>
+                    核心功能特色
+                </h2>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">1️⃣ 智能意圖識別</h3>
+                    
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th>查詢類型</th>
+                                <th>觸發關鍵字</th>
+                                <th>功能說明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>find_similar</strong></td>
+                                <td>替代、相似、代用、等效</td>
+                                <td>查找指定料號的替代品，並計算相似度評分</td>
+                            </tr>
+                            <tr>
+                                <td><strong>list_parts</strong></td>
+                                <td>找、列出、給我、顯示、規格</td>
+                                <td>根據規格條件篩選符合的料號</td>
+                            </tr>
+                            <tr>
+                                <td><strong>compare</strong></td>
+                                <td>比較、對比、差異</td>
+                                <td>並排比較多個料號的規格，顯示優劣勢</td>
+                            </tr>
+                            <tr>
+                                <td><strong>explain</strong></td>
+                                <td>什麼是、解釋、說明</td>
+                                <td>解釋技術術語或概念</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">2️⃣ 前端封裝標準化技術</h3>
+                    
+                    <div class="example-box">
+                        <div class="example-title">🔍 標準化範例</div>
+                        <div class="example-content">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr style="background: var(--intel-light-gray);">
+                                    <th style="padding: 10px; text-align: left; border-bottom: 2px solid var(--intel-blue);">原始輸入</th>
+                                    <th style="padding: 10px; text-align: left; border-bottom: 2px solid var(--intel-blue);">標準化後</th>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">TO263</td>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd; font-weight: bold; color: var(--intel-blue);">TO-263</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">sot 23</td>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd; font-weight: bold; color: var(--intel-blue);">SOT-23</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd;">TO-220AB</td>
+                                    <td style="padding: 10px; border-bottom: 1px solid #ddd; font-weight: bold; color: var(--intel-blue);">TO-220</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px;">DPAK (TO252)</td>
+                                    <td style="padding: 10px; font-weight: bold; color: var(--intel-blue);">TO-252</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="code-block">
+<span class="keyword">function</span> normalizePackageName(pkg) {
+    <span class="comment">// 1. 移除前後空格並轉大寫</span>
+    pkg = pkg.trim().toUpperCase();
+    
+    <span class="comment">// 2. 標準化連字符</span>
+    pkg = pkg.replace(<span class="string">/\s+/g</span>, <span class="string">'-'</span>);
+    
+    <span class="comment">// 3. 移除尾綴（如 -3、AB 等）</span>
+    pkg = pkg.replace(<span class="string">/-(\\d+|[A-Z]+)$/</span>, <span class="string">''</span>);
+    
+    <span class="comment">// 4. 使用映射表統一命名</span>
+    <span class="keyword">return</span> this.packageNormalizationMap[pkg] || pkg;
+}
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">3️⃣ 相似度評分演算法</h3>
+                    
+                    <div class="alert alert-info" style="margin-bottom: 25px;">
+                        <span class="alert-icon">ℹ️</span>
+                        <div>
+                            <strong>評分機制說明：</strong><br>
+                            系統採用 <strong style="color: var(--intel-blue);">60 基礎分 + 40 加分項</strong> 的兩階段評分：
+                            <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                                <li><strong>基礎 60 分：</strong>通過後端硬過濾（Polarity、Channels、Vds、Id、Pd 符合條件）+ 前端封裝匹配</li>
+                                <li><strong>加分 0-40 分：</strong>根據 4 項規格的相似度進行加分</li>
+                                <li><strong>最終分數：</strong>60-100 分之間</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th>評分階段</th>
+                                <th>分數</th>
+                                <th>評分邏輯</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);">
+                                <td colspan="3"><strong style="font-size: 1.05em; color: var(--intel-blue);">📋 第一階段：基礎分數（必要條件）</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>通過後端硬過濾 + 前端封裝過濾</strong></td>
+                                <td><strong style="color: var(--success-green); font-size: 1.1em;">60 分</strong></td>
+                                <td>
+                                    <strong>後端過濾：</strong>Transistor_Polarity (極性)、Number_of_Channels (通道數)、Vds、Id、Pd 符合硬性條件<br>
+                                    <strong>前端過濾：</strong>Package (封裝) 標準化匹配成功
+                                </td>
+                            </tr>
+                            <tr style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);">
+                                <td colspan="3"><strong style="font-size: 1.05em; color: var(--warning-orange);">⭐ 第二階段：相似度加分（最多 40 分）</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>1. 導通電阻 (Rds_On_Max)</strong></td>
+                                <td><strong>0-10 分</strong></td>
+                                <td>
+                                    • 替代料 ≤ 原件：<strong>10 分</strong><br>
+                                    • 比例 ≥ 0.5：<strong>線性計分</strong> (0-10 分)<br>
+                                    • 其他情況：<strong>0 分</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>2. 閘極臨界電壓 (Vgs_Max)</strong></td>
+                                <td><strong>0-10 分</strong></td>
+                                <td>
+                                    • 相似度 ≥ 80%：<strong>10 分</strong><br>
+                                    • 相似度 ≥ 60%：<strong>線性計分</strong> (0-10 分)<br>
+                                    • 其他情況：<strong>0 分</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>3. 閘極總電荷 (Qg_Typ)</strong></td>
+                                <td><strong>0-10 分</strong></td>
+                                <td>
+                                    • 替代料 ≤ 原件：<strong>10 分</strong><br>
+                                    • 比例 ≥ 0.5：<strong>線性計分</strong> (0-10 分)<br>
+                                    • 原件無數值：<strong>直接給 10 分</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>4. ESD 保護 (ESD_Diodes)</strong></td>
+                                <td><strong>0 或 10 分</strong></td>
+                                <td>
+                                    • 完全相同：<strong>10 分</strong><br>
+                                    • 替代料有 ESD 但原件沒有：<strong>10 分</strong><br>
+                                    • 其他情況：<strong>0 分</strong>
+                                </td>
+                            </tr>
+                            <tr style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);">
+                                <td><strong style="font-size: 1.05em;">最終分數範圍</strong></td>
+                                <td colspan="2">
+                                    <strong style="color: var(--success-green); font-size: 1.2em;">60 - 100 分</strong>
+                                    <span style="margin-left: 10px; color: #666;">(基礎 60 分 + 加分 0-40 分)</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="alert alert-warning">
+                        <span class="alert-icon">⚠️</span>
+                        <div>
+                            <strong>相似度閾值：</strong><br>
+                            系統預設相似度閾值為 <strong>60 分</strong>（即必須通過硬過濾和封裝過濾才會顯示）。
+                            分數 60-100 分的替代料會根據相似度高低排序顯示。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">4️⃣ 兼容性檢查機制</h3>
+                    
+                    <p>在比較功能中，系統會自動檢查兩個料號是否適合比較：</p>
+
+                    <div class="example-box">
+                        <div class="example-title">✅ 兼容性檢查項目</div>
+                        <div class="example-content">
+                            <ul style="line-height: 2; list-style-position: inside;">
+                                <li><strong>極性一致性：</strong>N-Channel vs P-Channel</li>
+                                <li><strong>通道數一致性：</strong>單通道 vs 雙通道</li>
+                                <li><strong>規格數量級：</strong>Vds 或 Ids 差異 >3 倍視為不兼容</li>
+                            </ul>
+                            <div style="margin-top: 15px; padding: 10px; background: #ffebee; border-radius: 6px; color: #c62828;">
+                                <strong>❌ 不兼容範例：</strong><br>
+                                比較 "IRF540 (N-Channel, 100V, 33A)" vs "IRF9540 (P-Channel, -100V, -23A)"<br>
+                                → 系統會提示：極性不同，不建議比較
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 5: Usage -->
+            <section id="usage" class="section">
+                <h2 class="section-title">
+                    <span class="icon">📖</span>
+                    使用說明
+                </h2>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">查詢範例集</h3>
+
+                    <div class="example-box">
+                        <div class="example-title">🔍 範例 1：尋找替代料</div>
+                        <div class="example-content">
+                            <p><strong>輸入：</strong>"找 2N7002 的替代料"</p>
+                            <p><strong>系統行為：</strong></p>
+                            <ol style="margin-left: 20px; line-height: 1.8;">
+                                <li>AI 解析為 <code>find_similar</code> 類型，提取料號 "2N7002"</li>
+                                <li>後端查詢 2N7002 的規格</li>
+                                <li>後端查詢相似規格的其他料號</li>
+                                <li>前端計算每個料號的相似度評分</li>
+                                <li>按相似度排序後顯示結果</li>
+                            </ol>
+                            <p><strong>預期輸出：</strong>表格 + 相似度分數 (60-100)</p>
+                        </div>
+                    </div>
+
+                    <div class="example-box">
+                        <div class="example-title">🔍 範例 2：規格篩選</div>
+                        <div class="example-content">
+                            <p><strong>輸入：</strong>"找 Infineon 的 TO-263 封裝 N-Channel MOSFET，耐壓 60V 以上"</p>
+                            <p><strong>系統行為：</strong></p>
+                            <ol style="margin-left: 20px; line-height: 1.8;">
+                                <li>AI 解析為 <code>list_parts</code>，提取參數：
+                                    <ul style="margin-left: 20px; margin-top: 5px;">
+                                        <li>manufacturer: "Infineon"</li>
+                                        <li>package: "TO-263"</li>
+                                        <li>polarity: "N"</li>
+                                        <li>vds: {"operator": ">=", "value": 60}</li>
+                                    </ul>
+                                </li>
+                                <li>後端執行 SQL 查詢（WHERE Manufacturer='Infineon' AND Polarity='N' AND Vds>=60）</li>
+                                <li>前端執行封裝標準化過濾（只保留標準化後為 "TO-263" 的料號）</li>
+                                <li>顯示篩選結果</li>
+                            </ol>
+                            <p><strong>預期輸出：</strong>符合條件的料號表格</p>
+                        </div>
+                    </div>
+
+                    <div class="example-box">
+                        <div class="example-title">🔍 範例 3：料號比較</div>
+                        <div class="example-content">
+                            <p><strong>輸入：</strong>"比較 IRF540 和 IRF640"</p>
+                            <p><strong>系統行為：</strong></p>
+                            <ol style="margin-left: 20px; line-height: 1.8;">
+                                <li>AI 解析為 <code>compare</code>，提取料號列表 ["IRF540", "IRF640"]</li>
+                                <li>後端分別查詢兩個料號的規格</li>
+                                <li>前端執行兼容性檢查（檢查極性、通道數、規格數量級）</li>
+                                <li>若兼容，顯示雷達圖比較 + 詳細規格對照表 + 選擇建議</li>
+                                <li>若不兼容，顯示警告訊息並列出個別規格</li>
+                            </ol>
+                            <p><strong>預期輸出：</strong>雷達圖 + 規格表 + 建議</p>
+                        </div>
+                    </div>
+
+                    <div class="example-box">
+                        <div class="example-title">🔍 範例 4：應用場景查詢</div>
+                        <div class="example-content">
+                            <p><strong>輸入：</strong>"馬達控制用的 MOSFET"</p>
+                            <p><strong>系統行為：</strong></p>
+                            <ol style="margin-left: 20px; line-height: 1.8;">
+                                <li>AI 解析為 <code>list_parts</code>，提取應用場景 "Motor control"</li>
+                                <li>後端執行 SQL 查詢（WHERE Applications LIKE '%Motor control%'）</li>
+                                <li>顯示符合應用場景的料號</li>
+                            </ol>
+                            <p><strong>預期輸出：</strong>應用於馬達控制的 MOSFET 清單</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">進階技巧</h3>
+
+                    <div class="alert alert-info">
+                        <span class="alert-icon">💡</span>
+                        <div>
+                            <strong>組合查詢：</strong><br>
+                            可以在一句話中結合多個條件：<br>
+                            "找 STMicroelectronics 的 SOT-23 封裝 P-Channel MOSFET，Vds -20V 到 -30V，Ids 至少 -3A"
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <span class="alert-icon">💡</span>
+                        <div>
+                            <strong>連續對話：</strong><br>
+                            系統會記錄上次查詢結果，可以進行連續篩選：<br>
+                            第一句："找 N-Channel MOSFET"<br>
+                            第二句："只要 Infineon 的"<br>
+                            第三句："封裝限制在 TO-220"
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <span class="alert-icon">⚠️</span>
+                        <div>
+                            <strong>注意事項：</strong><br>
+                            • 製造商名稱大小寫敏感，請使用正確拼寫（例如：STMicroelectronics，而非 stmicroelectronics）<br>
+                            • 封裝名稱會自動標準化，無需擔心連字符或空格問題<br>
+                            • 相似度查詢預設只顯示 60 分以上的結果
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 6: Tech Specs -->
+            <section id="tech" class="section">
+                <h2 class="section-title">
+                    <span class="icon">🔧</span>
+                    技術規格
+                </h2>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">系統需求</h3>
+                    
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th>元件</th>
+                                <th>版本 / 規格</th>
+                                <th>說明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>後端框架</strong></td>
+                                <td>Flask 2.x</td>
+                                <td>Python 輕量級 Web 框架</td>
+                            </tr>
+                            <tr>
+                                <td><strong>資料庫</strong></td>
+                                <td>SQL Server Express</td>
+                                <td>資料表：WT_MOSFET_20250527_DualMos</td>
+                            </tr>
+                            <tr>
+                                <td><strong>資料庫驅動</strong></td>
+                                <td>ODBC Driver 18 for SQL Server</td>
+                                <td>pyodbc 套件</td>
+                            </tr>
+                            <tr>
+                                <td><strong>AI 模型</strong></td>
+                                <td>LLM Model</td>
+                                <td>Temperature: 0 (確定性輸出)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>連接池</strong></td>
+                                <td>5 連接 / 10 溢出</td>
+                                <td>支援併發查詢</td>
+                            </tr>
+                            <tr>
+                                <td><strong>瀏覽器</strong></td>
+                                <td>Chrome / Edge / Firefox</td>
+                                <td>需支援 ES6+ JavaScript</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">支援的規格參數</h3>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div style="background: var(--intel-light-gray); padding: 15px; border-radius: 8px; border-left: 3px solid var(--intel-blue);">
+                            <strong>基本規格</strong><br>
+                            • Partnumber (料號)<br>
+                            • Manufacturer (製造商)<br>
+                            • Polarity (極性)<br>
+                            • Channels (通道數)
+                        </div>
+
+                        <div style="background: var(--intel-light-gray); padding: 15px; border-radius: 8px; border-left: 3px solid var(--intel-blue);">
+                            <strong>電氣特性</strong><br>
+                            • Vds (耐壓)<br>
+                            • Ids (電流)<br>
+                            • Rds_on (導通電阻)<br>
+                            • Vgs_th (閘極電壓)
+                        </div>
+
+                        <div style="background: var(--intel-light-gray); padding: 15px; border-radius: 8px; border-left: 3px solid var(--intel-blue);">
+                            <strong>封裝與熱特性</strong><br>
+                            • Package_Case (封裝)<br>
+                            • Power_Dissipation (功耗)<br>
+                            • Operating_Temp (溫度範圍)
+                        </div>
+
+                        <div style="background: var(--intel-light-gray); padding: 15px; border-radius: 8px; border-left: 3px solid var(--intel-blue);">
+                            <strong>應用資訊</strong><br>
+                            • Applications (應用場景)<br>
+                            • Technology (技術類型)<br>
+                            • Datasheet_URL (規格書)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h3 class="subsection-title">API 端點</h3>
+
+                    <div class="code-block">
+<span class="comment"># 意圖解析</span>
+<span class="keyword">POST</span> /api/parse-intent
+<span class="string">Body</span>: { "message": "使用者查詢", "conversationHistory": {...} }
+<span class="string">Response</span>: { "success": true, "intent": {...}, "usage": {...} }
+
+<span class="comment"># 簡單查詢</span>
+<span class="keyword">POST</span> /api/search
+<span class="string">Body</span>: { "manufacturer_keyword": "料號", "selected_manufacturer": "製造商" }
+<span class="string">Response</span>: { "data": [...], "count": 10, "columns": [...] }
+
+<span class="comment"># 進階查詢</span>
+<span class="keyword">POST</span> /api/advanced-search
+<span class="string">Body</span>: { "manufacturer": "Infineon", "polarity": "N", "vds_min": 60, ... }
+<span class="string">Response</span>: { "data": [...], "count": 25, "columns": [...] }
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 7: Summary -->
+            <section id="summary" class="section">
+                <h2 class="section-title">
+                    <span class="icon">📝</span>
+                    總結
+                </h2>
+
+                <div class="alert alert-success">
+                    <span class="alert-icon">✅</span>
+                    <div>
+                        <strong>系統核心優勢：</strong><br>
+                        • <strong>智能化：</strong>AI 理解自然語言，無需學習複雜查詢語法<br>
+                        • <strong>精確性：</strong>前後端雙重過濾，確保查詢結果完全符合需求<br>
+                        • <strong>高效能：</strong>連接池技術，支援高併發查詢<br>
+                        • <strong>視覺化：</strong>智能判斷呈現方式，提供圖表輔助決策<br>
+                        • <strong>擴展性：</strong>模組化設計，易於新增功能或支援更多元件類型
+                    </div>
+                </div>
+
+                <div class="example-box" style="background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); border-left-color: var(--accent-cyan);">
+                    <div class="example-title" style="color: var(--intel-dark-blue);">🎯 適用場景</div>
+                    <div class="example-content">
+                        <ul style="line-height: 2; list-style-position: inside;">
+                            <li><strong>產品設計階段：</strong>快速評估可用元件，選擇最佳替代方案</li>
+                            <li><strong>BOM 優化：</strong>批量查詢替代料，降低採購成本</li>
+                            <li><strong>缺料應對：</strong>緊急尋找可用替代品，避免停線</li>
+                            <li><strong>技術研究：</strong>比較不同廠牌元件特性，進行技術評估</li>
+                            <li><strong>教育訓練：</strong>新進工程師學習 MOSFET 規格與選型</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>MOSFET 替代料智能查詢系統 v2.0.0</strong></p>
+            <p>Powered by Flask + LLM Model + SQL Server</p>
+            <p style="margin-top: 15px; font-size: 0.9em;">© 2025 All Rights Reserved</p>
+        </div>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <div class="scroll-top" id="scrollTop">↑</div>
+
+    <script>
+        // Smooth scroll for navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                if (targetSection) {
+                    targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Scroll to top button
+        const scrollTopBtn = document.getElementById('scrollTop');
+        
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                scrollTopBtn.classList.add('show');
+            } else {
+                scrollTopBtn.classList.remove('show');
+            }
+        });
+
+        scrollTopBtn.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Animate flow steps on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.6s ease-out';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.flow-step').forEach(step => {
+            observer.observe(step);
+        });
+    </script>
+</body>
+</html>

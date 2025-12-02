@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOSFET 替代料過濾架構</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Intel Clear', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+            color: #1a1a1a;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .presentation-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0071c5 0%, #005a9e 100%);
+            color: white;
+            padding: 40px 60px;
+            border-bottom: 4px solid #003d6b;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .header .metadata {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            display: flex;
+            gap: 30px;
+        }
+
+        .content {
+            padding: 60px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: #0071c5;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+            font-weight: 400;
+        }
+
+        .subsection-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .criteria-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .criteria-table th {
+            background: linear-gradient(135deg, #0071c5 0%, #005a9e 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .criteria-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: top;
+        }
+
+        .criteria-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .criteria-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .location-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-right: 8px;
+        }
+
+        .backend-badge {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .frontend-badge {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .mandatory-badge {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            font-weight: 600;
+        }
+
+        .scoring-badge {
+            background: #cce5ff;
+            color: #004085;
+            border: 1px solid #b8daff;
+        }
+
+        .code-block {
+            background: #f5f7fa;
+            border-left: 4px solid #0071c5;
+            padding: 15px 20px;
+            margin: 15px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            border-radius: 4px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        .note-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0071c5;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .note-box .note-title {
+            font-weight: 600;
+            color: #0071c5;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box .warning-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .architecture-diagram {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .flow-item {
+            display: inline-block;
+            padding: 15px 25px;
+            margin: 10px;
+            background: linear-gradient(135deg, #0071c5 0%, #005a9e 100%);
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 113, 197, 0.3);
+        }
+
+        .arrow {
+            display: inline-block;
+            margin: 0 15px;
+            color: #0071c5;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        .metric-row {
+            display: grid;
+            grid-template-columns: 200px 150px 1fr;
+            gap: 15px;
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            align-items: start;
+        }
+
+        .metric-row:hover {
+            background: #f8f9fa;
+        }
+
+        .metric-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .metric-type {
+            font-size: 0.85rem;
+        }
+
+        .metric-desc {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #0071c5 0%, #005a9e 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .summary-box h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .summary-item-title {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .summary-item-value {
+            font-size: 1.8rem;
+            font-weight: 300;
+        }
+
+        .footer {
+            background: #f5f7fa;
+            padding: 30px 60px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .presentation-container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="header">
+            <h1>MOSFET 替代料過濾架構</h1>
+            <div class="subtitle">技術實作分析：後端 SQL 與前端 JavaScript 評分系統</div>
+            <div class="metadata">
+                <div>📁 Project: WT Microelectronics MOSFET Search System</div>
+                <div>🗓️ Document Version: 2025-01</div>
+                <div>👤 Engineering Documentation</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 執行摘要 -->
+            <div class="summary-box">
+                <h3>執行摘要</h3>
+                <p style="margin-bottom: 20px; opacity: 0.95;">
+                    系統採用兩階段過濾架構: <strong>後端 SQL 硬限制條件</strong> 
+                    淘汰不兼容的零件, 接著進行 <strong>前端 JavaScript 相似度評分</strong> 
+                    (60-100%) 對合格的替代料進行排序.
+                </p>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-item-title">後端硬過濾</div>
+                        <div class="summary-item-value">6 條件</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-item-title">前端評分指標</div>
+                        <div class="summary-item-value">5 項目</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-item-title">基礎分數 (通過 SQL)</div>
+                        <div class="summary-item-value">60 分</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-item-title">最高分數</div>
+                        <div class="summary-item-value">100 分</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Architecture Overview -->
+            <div class="section">
+                <h2 class="section-title">系統架構概述</h2>
+                <div class="architecture-diagram">
+                    <div class="flow-item">用戶輸入<br/>料號查詢</div>
+                    <span class="arrow">→</span>
+                    <div class="flow-item">後端 SQL<br/>硬過濾<br/>(app.py)</div>
+                    <span class="arrow">→</span>
+                    <div class="flow-item">前端 JS<br/>相似度評分<br/>(chatbot.js)</div>
+                    <span class="arrow">→</span>
+                    <div class="flow-item">結果顯示<br/>60-100%</div>
+                </div>
+
+                <div class="note-box">
+                    <div class="note-title">
+                        <span>ℹ️</span>
+                        <span>兩階段設計原理</span>
+                    </div>
+                    <p><strong>階段 1 (SQL)</strong>: 使用絕對規格條件淘汰電氣不兼容的零件 (≥ 原始值)</p>
+                    <p><strong>階段 2 (JS)</strong>: 使用加權相似度指標對剩餘候選零件進行排序 (Rds, Vgs_Max, Qg, ESD)</p>
+                </div>
+            </div>
+
+            <!-- 階段 1: 後端硬過濾 -->
+            <div class="section">
+                <h2 class="section-title">階段一：後端硬過濾 (app.py)</h2>
+                <p style="margin-bottom: 20px;">
+                    這些 SQL WHERE 條件是 <span class="highlight">必須通過的判定標準</span>. 
+                    任何零件只要有任一條件不符合就會立即被排除.
+                </p>
+
+                <h3 class="subsection-title">單通道 MOSFET (通道數 = 1)</h3>
+                <table class="criteria-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Criteria</th>
+                            <th style="width: 20%;">Type</th>
+                            <th style="width: 30%;">SQL 邏輯</th>
+                            <th style="width: 25%;">Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. Transistor_Polarity</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td><code>Transistor_Polarity = ?</code></td>
+                            <td>極性必須完全相同 (N-Channel / P-Channel / N+P)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Number_of_Channels</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td><code>Number_of_Channels = ?</code></td>
+                            <td>通道數必須相同 (單通道對單通道)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Vds_Q1</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td><code>ABS(Vds_Q1) >= ABS(原始Vds)</code></td>
+                            <td>耐壓必須 ≥ 原始值 (允許更高耐壓)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. Id_TC_25_Q1</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td><code>Id_TC_25_Q1 >= 原始Id<br/>OR Id_TC_25_Q1 IS NULL</code></td>
+                            <td>電流容量必須 ≥ 原始值 (無資料時放行)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. Pd_TC_25_Q1</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td><code>Pd_TC_25_Q1 >= 原始Pd<br/>OR Pd_TC_25_Q1 IS NULL</code></td>
+                            <td>功率耗散必須 ≥ 原始值 (無資料時放行)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>6. Partnumber Exclusion</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td><code>NOT (Partnumber = 原始料號<br/>AND Manufacturer = 原始廠商)</code></td>
+                            <td>排除原始料號本身</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 class="subsection-title">雙通道 MOSFET (通道數 = 2)</h3>
+                <table class="criteria-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Criteria</th>
+                            <th style="width: 20%;">Type</th>
+                            <th style="width: 30%;">SQL 邏輯</th>
+                            <th style="width: 25%;">Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1-2. Polarity & Channels</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td>同單通道</td>
+                            <td>極性與通道數必須相同</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Vds_Q1 & Vds_Q2</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td><code>ABS(Vds_Q1) >= ABS(原Vds_Q1)<br/>AND ABS(Vds_Q2) >= ABS(原Vds_Q2)</code></td>
+                            <td>Q1 與 Q2 耐壓都必須 ≥ 原始值</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. Id_TC_25_Q1 & Q2</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td><code>Id_TC_25_Q1 >= 原始 (OR NULL)<br/>AND Id_TC_25_Q2 >= 原始 (OR NULL)</code></td>
+                            <td>Q1 與 Q2 電流都必須 ≥ 原始值</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. Pd_TC_25_Q1 & Q2</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td><code>Pd_TC_25_Q1 >= 原始 (OR NULL)<br/>AND Pd_TC_25_Q2 >= 原始 (OR NULL)</code></td>
+                            <td>Q1 與 Q2 功率都必須 ≥ 原始值</td>
+                        </tr>
+                        <tr>
+                            <td><strong>6. Partnumber Exclusion</strong></td>
+                            <td><span class="mandatory-badge">必要（MANDATORY）</span></td>
+                            <td>同單通道</td>
+                            <td>排除原始料號本身</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="code-block">
+<strong>📄 app.py: Line 622-647 (Single-Channel SQL Query)</strong>
+
+alt_query = """
+SELECT * FROM {table}
+WHERE Transistor_Polarity = ?
+AND Number_of_Channels = ?
+AND NOT (LOWER(LTRIM(RTRIM(Partnumber))) = LOWER(LTRIM(RTRIM(?))) 
+         AND Manufacturer = ?)
+AND (Vds_Q1 IS NULL OR ABS(TRY_CAST(Vds_Q1 AS FLOAT)) >= ABS(?))
+AND (? IS NULL OR Id_TC_25_Q1 IS NULL OR Id_TC_25_Q1 >= ?)
+AND (? IS NULL OR Pd_TC_25_Q1 IS NULL OR Pd_TC_25_Q1 >= ?)
+"""
+                </div>
+
+                <div class="warning-box">
+                    <div class="warning-title">
+                        <span>⚠️</span>
+                        <span>Critical Implementation Notes</span>
+                    </div>
+                    <ul>
+                        <li><strong>NULL Handling</strong>: Id 和 Pd 允許 NULL 值通過 (OR IS NULL)，因為某些 MOSFET 只提供 TA 數據</li>
+                        <li><strong>Absolute Value</strong>: Vds 使用 ABS() 處理 P-Channel 的負值</li>
+                        <li><strong>Dual-Channel 邏輯</strong>: 雙通道必須 Q1 和 Q2 同時滿足所有條件 (AND邏輯)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 階段 2: 前端 相似度評分 -->
+            <div class="section">
+                <h2 class="section-title">階段二：前端相似度評分 (chatbot.js)</h2>
+                <p style="margin-bottom: 20px;">
+                    Parts passing SQL filters receive <span class="highlight">base score = 60</span>, 
+                    then gain <strong>0-40 additional points</strong> based on similarity metrics.
+                </p>
+
+                <h3 class="subsection-title">評分前必要過濾條件</h3>
+                <table class="criteria-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Criteria</th>
+                            <th style="width: 20%;">Type</th>
+                            <th style="width: 30%;">JavaScript 邏輯</th>
+                            <th style="width: 20%;">Effect</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>封裝標準化匹配</strong></td>
+                            <td><span class="mandatory-badge">HARD FILTER</span></td>
+                            <td><code>normalizePackageName(pkg1) === normalizePackageName(pkg2)</code></td>
+                            <td>不同封裝 → 直接返回 0 分<br/>相同封裝 → 進入評分</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="code-block">
+<strong>📄 chatbot.js: Line 1651-1659 (Package Filter)</strong>
+
+calcSim(originalPart, alternativePart) {
+    // 硬性條件：封裝需標準化後完全一致
+    const originalPackage = this.normalizePackageName(originalPart.Package_Case);
+    const alternativePackage = this.normalizePackageName(alternativePart.Package_Case);
+    if (!originalPackage || !alternativePackage || 
+        originalPackage !== alternativePackage) {
+        return 0;  // ❌ 封裝不同 → 淘汰
+    }
+    
+    let score = 60;  // ✅ 封裝相同 → 進入評分
+    // ...
+}
+                </div>
+
+                <h3 class="subsection-title">評分指標 (0-40 分數)</h3>
+                <div class="metric-row" style="border-bottom: 2px solid #0071c5; background: #f8f9fa; font-weight: 600;">
+                    <div>指標</div>
+                    <div>分數</div>
+                    <div>Scoring 邏輯</div>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-name">1. Rds_On_Max<br/><span style="font-weight: normal; color: #666;">(導通電阻)</span></div>
+                    <div class="metric-type"><span class="scoring-badge">0-10 分</span></div>
+                    <div class="metric-desc">
+                        <strong>越小越好</strong><br/>
+                        • 替代 ≤ 原始 → 10 分<br/>
+                        • 原始/替代 ≥ 0.5 (2倍內) → 線性 0-10<br/>
+                        • 超過 2 倍 → 0 分<br/>
+                        • 原始無資料 → 直接給 10 分
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-name">2. Vgs_Max<br/><span style="font-weight: normal; color: #666;">(最大閘極電壓)</span></div>
+                    <div class="metric-type"><span class="scoring-badge">0-10 分</span></div>
+                    <div class="metric-desc">
+                        <strong>越接近越好</strong><br/>
+                        • ratio ≥ 0.8 (±20%) → 10 分<br/>
+                        • 0.6 ≤ ratio < 0.8 → 線性 0-10<br/>
+                        • ratio < 0.6 → 0 分<br/>
+                        • 原始無資料 → 直接給 10 分
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-name">3. Qg_Typ<br/><span style="font-weight: normal; color: #666;">(閘極總電荷)</span></div>
+                    <div class="metric-type"><span class="scoring-badge">0-10 分</span></div>
+                    <div class="metric-desc">
+                        <strong>越小越好</strong><br/>
+                        • 替代 ≤ 原始 → 10 分<br/>
+                        • 原始/替代 ≥ 0.5 (2倍內) → 線性 0-10<br/>
+                        • 超過 2 倍 → 0 分<br/>
+                        • 原始無資料 → 直接給 10 分
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-name">4. ESD_Diodes<br/><span style="font-weight: normal; color: #666;">(ESD保護)</span></div>
+                    <div class="metric-type"><span class="scoring-badge">0-10 分</span></div>
+                    <div class="metric-desc">
+                        <strong>有更好</strong><br/>
+                        • 完全相同 → 10 分<br/>
+                        • 替代="Yes" 且 原始≠"Yes" → 10 分<br/>
+                        • 其他情況 → 0 分
+                    </div>
+                </div>
+
+                <div class="metric-row" style="background: #fff3cd;">
+                    <div class="metric-name">5. Package Match<br/><span style="font-weight: normal; color: #666;">(封裝匹配)</span></div>
+                    <div class="metric-type"><span class="mandatory-badge">必要（MANDATORY）</span></div>
+                    <div class="metric-desc">
+                        <strong>Pre-filter (不計分)</strong><br/>
+                        封裝不同 → calcSim() 直接返回 0<br/>
+                        封裝相同 → 進入上述 4 項評分
+                    </div>
+                </div>
+
+                <div class="code-block">
+<strong>📄 chatbot.js: Line 1723-1732 (Rds Scoring Example)</strong>
+
+_scoreRds(orig, alt) {
+    if (!orig || orig === '-' || orig === '' || orig === 'NULL') return 10;
+    if (!(orig && alt) || isNaN(parseFloat(orig)) || isNaN(parseFloat(alt))) return 0;
+    const o = parseFloat(orig), a = parseFloat(alt);
+    if (o <= 0 || a <= 0) return 0;
+    if (a <= o) return 10;  // 替代更小 → 滿分
+    const ratio = o / a;
+    if (ratio >= 0.5) return Math.max(0, Math.round(10 * (ratio - 0.5) / 0.5));
+    return 0;  // 超過 2 倍 → 0 分
+}
+                </div>
+
+                <h3 class="subsection-title">雙通道特殊邏輯</h3>
+                <div class="note-box">
+                    <div class="note-title">
+                        <span>ℹ️</span>
+                        <span>雙通道評分機制</span>
+                    </div>
+                    <p><strong>步驟 1</strong>: 分別計算 Q1 和 Q2 的加分 (各 0-40 分)</p>
+                    <p><strong>步驟 2</strong>: 取較低分數 channelScore = min(Q1分數, Q2分數)</p>
+                    <p><strong>步驟 3</strong>: 最終分數 = 60 (基礎分) + channelScore</p>
+                    <p><strong>原因</strong>: 確保 Q1 和 Q2 都具備足夠相似度，避免單一通道優異掩蓋另一通道不足</p>
+                </div>
+
+                <div class="code-block">
+<strong>📄 chatbot.js: Line 1666-1671 (Dual-Channel 邏輯)</strong>
+
+if (isDualMos) {
+    const q1Score = this.calculateChannelSimilarity(originalPart, alternativePart, 'Q1');
+    const q2Score = this.calculateChannelSimilarity(originalPart, alternativePart, 'Q2');
+    const channelScore = Math.min(q1Score, q2Score);  // 取較低分
+    return score + channelScore;  // 60 + channelScore
+}
+                </div>
+            </div>
+
+            <!-- Package Normalization -->
+            <div class="section">
+                <h2 class="section-title">封裝名稱標準化系統</h2>
+                <p style="margin-bottom: 20px;">
+                    封裝名稱標準化是 <span class="highlight">唯一在 前端 執行的硬性過濾</span>。
+                    系統維護一個 <strong>標準名稱對照表</strong>，將不同廠商的封裝變體統一為標準名稱。
+                </p>
+
+                <table class="criteria-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Standard Name</th>
+                            <th style="width: 50%;">Variants (部分範例)</th>
+                            <th style="width: 25%;">Total Variants</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>SOT-23</strong></td>
+                            <td>SOT23, TO-236AB, SOT-23-3, SC-59, PG-SOT-23, Micro3 (SOT-23)</td>
+                            <td>24 種變體</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TO-220</strong></td>
+                            <td>TO-220AB, TO-220-3LD, PG-TO220, SOT78 (TO220AB)</td>
+                            <td>21 種變體</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DPAK/TO-252</strong></td>
+                            <td>DPAK, D-PAK, TO-252, TO-252AA, DPAK3, PG-TO252</td>
+                            <td>30 種變體</td>
+                        </tr>
+                        <tr>
+                            <td><strong>D2PAK/TO-263</strong></td>
+                            <td>D2PAK, D²PAK, TO-263, TO-263AB, SOT404</td>
+                            <td>35 種變體</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ISOPLUS</strong></td>
+                            <td>ISOPLUS247, ISOPLUS264, ISOPLUS220, ISO TO-247</td>
+                            <td>19 種變體</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="code-block">
+<strong>📄 chatbot.js: Line 1764-1792 (Package Normalization)</strong>
+
+normalizePackageName(packageName) {
+    if (!packageName || packageName === '-') return null;
+    
+    // 清理封裝名稱
+    const cleanPackage = packageName.trim()
+        .replace(/[™®]/g, '')
+        .replace(/\s+/g, ' ');
+    
+    // 使用 Map 快速查找標準名稱
+    if (!this._packageLookupMap) {
+        this._packageLookupMap = new Map();
+        for (const [stdName, variants] of Object.entries(this.packageNormalizationMap)) {
+            for (const variant of variants) {
+                this._packageLookupMap.set(variant.toLowerCase(), stdName);
+            }
+        }
+    }
+    
+    return this._packageLookupMap.get(cleanPackage.toLowerCase()) || packageName;
+}
+                </div>
+
+                <div class="warning-box">
+                    <div class="warning-title">
+                        <span>⚠️</span>
+                        <span>Why Not Filter in SQL?</span>
+                    </div>
+                    <p><strong>原因 1</strong>: SQL 難以維護複雜的字串匹配規則 (24+ 變體 × 50+ 封裝類型)</p>
+                    <p><strong>原因 2</strong>: JavaScript Map 查找效能優異 (O(1) 時間複雜度)</p>
+                    <p><strong>原因 3</strong>: 封裝對照表需頻繁更新，前端修改比後端 SQL 更靈活</p>
+                    <p><strong>結果</strong>: SQL 返回所有通過電氣規格的料號 → JS 負責封裝過濾與評分</p>
+                </div>
+            </div>
+
+            <!-- Filtering Flow -->
+            <div class="section">
+                <h2 class="section-title">完整過濾與評分流程</h2>
+                
+                <div class="architecture-diagram">
+                    <div style="text-align: left; max-width: 900px; margin: 0 auto;">
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                            <div style="font-weight: 600; color: #0071c5; margin-bottom: 10px;">
+                                📥 Input: 用戶輸入 "找 2N7002 的替代料"
+                            </div>
+                        </div>
+
+                        <div style="background: #d4edda; padding: 20px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #28a745;">
+                            <div style="font-weight: 600; color: #155724; margin-bottom: 10px;">
+                                🗄️ 階段 1: 後端 SQL Filter (app.py)
+                            </div>
+                            <div style="margin-left: 20px; color: #333;">
+                                <p>✓ 極性 = N-Channel</p>
+                                <p>✓ 通道數 = 1</p>
+                                <p>✓ Vds ≥ 60V</p>
+                                <p>✓ Id ≥ 0.115A (或 NULL)</p>
+                                <p>✓ Pd ≥ 0.35W (或 NULL)</p>
+                                <p>✓ 排除 2N7002 本身</p>
+                                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 4px;">
+                                    <strong>Result:</strong> 返回 50 筆通過電氣規格的候選料號
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #fff3cd; padding: 20px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #ffc107;">
+                            <div style="font-weight: 600; color: #856404; margin-bottom: 10px;">
+                                💻 階段 2: 前端 Package Filter (chatbot.js)
+                            </div>
+                            <div style="margin-left: 20px; color: #333;">
+                                <p>✓ 原始封裝: SOT-23</p>
+                                <p>✓ 標準化處理: SOT23, TO-236AB, SC-59... → "SOT-23"</p>
+                                <p>✓ 遍歷 50 筆候選 → 只保留封裝標準化後 = "SOT-23"</p>
+                                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 4px;">
+                                    <strong>Result:</strong> 11 筆通過封裝匹配 (39 筆被淘汰)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #cce5ff; padding: 20px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #0071c5;">
+                            <div style="font-weight: 600; color: #004085; margin-bottom: 10px;">
+                                📊 Stage 3: 前端 相似度評分 (chatbot.js)
+                            </div>
+                            <div style="margin-left: 20px; color: #333;">
+                                <p><strong>基礎分:</strong> 60 分 (通過 SQL + 封裝匹配)</p>
+                                <p><strong>加分項:</strong></p>
+                                <div style="margin-left: 20px;">
+                                    <p>• Rds (0-10): 根據 Rds_On_Max 相似度</p>
+                                    <p>• Vgs_Max (0-10): 根據 Vgs_Max 接近度</p>
+                                    <p>• Qg (0-10): 根據 Qg_Typ 相似度</p>
+                                    <p>• ESD (0-10): 根據 ESD_Diodes 匹配</p>
+                                </div>
+                                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 4px;">
+                                    <strong>Result:</strong> 11 筆料號獲得 60-95 分的最終評分
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #e7f3ff; padding: 20px; border-radius: 8px; border-left: 4px solid #0071c5;">
+                            <div style="font-weight: 600; color: #0071c5; margin-bottom: 10px;">
+                                📤 Output: 顯示結果
+                            </div>
+                            <div style="margin-left: 20px; color: #333;">
+                                <p>✓ 按相似度排序 (95% → 60%)</p>
+                                <p>✓ 顯示相似度標籤: 90-100% (高)、75-89% (中)、60-74% (低)</p>
+                                <p>✓ 提供詳細規格比較表</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Table -->
+            <div class="section">
+                <h2 class="section-title">過濾條件總覽表</h2>
+                <table class="criteria-table">
+                    <thead>
+                        <tr>
+                            <th>Criteria</th>
+                            <th>Location</th>
+                            <th>Type</th>
+                            <th>Effect</th>
+                            <th>Code Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Transistor_Polarity</strong></td>
+                            <td><span class="backend-badge">後端</span></td>
+                            <td><span class="mandatory-badge">硬過濾</span></td>
+                            <td>不符 → 淘汰</td>
+                            <td>app.py: L624</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Number_of_Channels</strong></td>
+                            <td><span class="backend-badge">後端</span></td>
+                            <td><span class="mandatory-badge">硬過濾</span></td>
+                            <td>不符 → 淘汰</td>
+                            <td>app.py: L625</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Vds (Q1/Q2)</strong></td>
+                            <td><span class="backend-badge">後端</span></td>
+                            <td><span class="mandatory-badge">硬過濾</span></td>
+                            <td>< 原始值 → 淘汰</td>
+                            <td>app.py: L627-631</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Id_TC_25 (Q1/Q2)</strong></td>
+                            <td><span class="backend-badge">後端</span></td>
+                            <td><span class="mandatory-badge">硬過濾</span></td>
+                            <td>< 原始值 → 淘汰<br/>(NULL 放行)</td>
+                            <td>app.py: L633-638</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pd_TC_25 (Q1/Q2)</strong></td>
+                            <td><span class="backend-badge">後端</span></td>
+                            <td><span class="mandatory-badge">硬過濾</span></td>
+                            <td>< 原始值 → 淘汰<br/>(NULL 放行)</td>
+                            <td>app.py: L640-645</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Partnumber Exclusion</strong></td>
+                            <td><span class="backend-badge">後端</span></td>
+                            <td><span class="mandatory-badge">硬過濾</span></td>
+                            <td>原始料號 → 淘汰</td>
+                            <td>app.py: L626</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Package_Case</strong></td>
+                            <td><span class="frontend-badge">前端</span></td>
+                            <td><span class="mandatory-badge">硬過濾</span></td>
+                            <td>封裝不同 → 0分</td>
+                            <td>chatbot.js: L1654-1659</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Rds_On_Max</strong></td>
+                            <td><span class="frontend-badge">前端</span></td>
+                            <td><span class="scoring-badge">Scoring</span></td>
+                            <td>0-10 分</td>
+                            <td>chatbot.js: L1723-1732</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Vgs_Max</strong></td>
+                            <td><span class="frontend-badge">前端</span></td>
+                            <td><span class="scoring-badge">Scoring</span></td>
+                            <td>0-10 分</td>
+                            <td>chatbot.js: L1734-1743</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Qg_Typ</strong></td>
+                            <td><span class="frontend-badge">前端</span></td>
+                            <td><span class="scoring-badge">Scoring</span></td>
+                            <td>0-10 分</td>
+                            <td>chatbot.js: L1745-1754</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ESD_Diodes</strong></td>
+                            <td><span class="frontend-badge">前端</span></td>
+                            <td><span class="scoring-badge">Scoring</span></td>
+                            <td>0-10 分</td>
+                            <td>chatbot.js: L1756-1761</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Technical Insights -->
+            <div class="section">
+                <h2 class="section-title">技術設計洞察</h2>
+                
+                <div class="note-box">
+                    <div class="note-title">
+                        <span>💡</span>
+                        <span>Why Split Filtering Between 後端 & 前端?</span>
+                    </div>
+                    <p><strong>後端 SQL Advantages:</strong></p>
+                    <ul>
+                        <li>資料庫索引最佳化 (Polarity, Channels, Vds 有索引)</li>
+                        <li>大幅減少網路傳輸量 (數千筆 → 數十筆)</li>
+                        <li>硬體規格驗證邏輯穩定，不常變動</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>前端 JavaScript Advantages:</strong></p>
+                    <ul>
+                        <li>封裝對照表更新頻繁，前端修改更靈活</li>
+                        <li>相似度評分演算法可快速調整權重</li>
+                        <li>用戶端計算，不增加伺服器負擔</li>
+                        <li>支援即時互動 (如調整相似度閾值)</li>
+                    </ul>
+                </div>
+
+                <div class="warning-box">
+                    <div class="warning-title">
+                        <span>⚠️</span>
+                        <span>Common Misunderstandings</span>
+                    </div>
+                    <p><strong>誤解 1:</strong> "為什麼不把封裝過濾也放到 SQL?"</p>
+                    <p style="margin-left: 20px;">→ SQL 無法高效處理 50+ 封裝類型 × 24+ 變體的字串匹配</p>
+                    <p style="margin-top: 10px;"><strong>誤解 2:</strong> "為什麼 Id 和 Pd 允許 NULL 通過?"</p>
+                    <p style="margin-left: 20px;">→ 部分 MOSFET 只提供 TA 條件數據，若嚴格要求 TC 會錯失大量有效替代料</p>
+                    <p style="margin-top: 10px;"><strong>誤解 3:</strong> "相似度 60 分的料號是否不適用?"</p>
+                    <p style="margin-left: 20px;">→ 60 分表示通過所有硬性條件，只是加分項較少，仍具工程可行性</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Document Information</strong></p>
+            <p>System: WT Microelectronics MOSFET Alternative Component Search Engine</p>
+            <p>Architecture: Flask 後端 (Python 3.x + SQL Server) + Vanilla JavaScript 前端</p>
+            <p>Last Updated: 2025-01 | Status: Production</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<svg viewBox="0 0 1400 2000" xmlns="http://www.w3.org/2000/svg">
+  <!-- 定義樣式 -->
+  <defs>
+    <style>
+      .box { fill: #e8f4f8; stroke: #2196F3; stroke-width: 2; }
+      .decision { fill: #fff3e0; stroke: #ff9800; stroke-width: 2; }
+      .process { fill: #f3e5f5; stroke: #9c27b0; stroke-width: 2; }
+      .database { fill: #e8f5e9; stroke: #4caf50; stroke-width: 2; }
+      .api { fill: #fce4ec; stroke: #e91e63; stroke-width: 2; }
+      .data-structure { fill: #fff9c4; stroke: #fbc02d; stroke-width: 2; }
+      .text { font-family: Arial, sans-serif; font-size: 14px; text-anchor: middle; }
+      .small-text { font-family: Arial, sans-serif; font-size: 12px; text-anchor: middle; }
+      .tiny-text { font-family: Arial, sans-serif; font-size: 10px; text-anchor: middle; }
+      .title { font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; }
+      .arrow { stroke: #333; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .label { font-family: Arial, sans-serif; font-size: 11px; fill: #666; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+  
+  <!-- 標題 -->
+  <text x="700" y="30" class="title" text-anchor="middle">MOSFET 替代料查詢系統 - 完整資料流程圖</text>
+  
+  <!-- UI層 -->
+  <rect x="500" y="60" width="400" height="60" class="box" rx="5"/>
+  <text x="700" y="85" class="text">使用者介面 (index.html)</text>
+  <text x="700" y="105" class="small-text">輸入MOSFET料號 (例: IRF540)</text>
+  
+  <path d="M 700 120 L 700 160" class="arrow"/>
+  <text x="780" y="145" class="label">點擊查詢/Enter</text>
+  
+  <!-- 前端處理 -->
+  <rect x="500" y="160" width="400" height="80" class="process" rx="5"/>
+  <text x="700" y="185" class="text">app.js: searchDatabase()</text>
+  <text x="700" y="205" class="small-text">1. buildSearchFilters()</text>
+  <text x="700" y="225" class="small-text">2. POST /api/search {manufacturer_keyword: "IRF540"}</text>
+  
+  <path d="M 700 240 L 700 280" class="arrow"/>
+  
+  <!-- API層 -->
+  <rect x="500" y="280" width="400" height="60" class="api" rx="5"/>
+  <text x="700" y="305" class="text">app.py: /api/search 端點</text>
+  <text x="700" y="325" class="small-text">接收請求，呼叫 db.search_mosfets(filters)</text>
+  
+  <path d="M 700 340 L 700 380" class="arrow"/>
+  
+  <!-- 資料庫查詢第一階段 -->
+  <rect x="450" y="380" width="500" height="120" class="database" rx="5"/>
+  <text x="700" y="405" class="text">第一階段：精確搜尋原始料號</text>
+  <text x="700" y="430" class="small-text">SQL: SELECT * FROM WT_MOSFET_20250527_DualMos</text>
+  <text x="700" y="450" class="small-text">WHERE Partnumber = 'IRF540'</text>
+  <text x="700" y="470" class="tiny-text">cursor.fetchall() - 抓取所有符合的資料（可能多筆）</text>
+  <text x="700" y="490" class="tiny-text">將結果全部加入 data 陣列</text>
+  
+  <path d="M 700 500 L 700 540" class="arrow"/>
+  
+  <!-- 資料結構示意 -->
+  <rect x="50" y="540" width="400" height="140" class="data-structure" rx="5"/>
+  <text x="250" y="565" class="text">此時的 data 陣列內容：</text>
+  <text x="250" y="590" class="small-text">data = [</text>
+  <text x="250" y="610" class="small-text">  {Partnumber: "IRF540", ...}, // 原始料號第1筆</text>
+  <text x="250" y="630" class="small-text">  {Partnumber: "IRF540", ...}, // 原始料號第2筆(如果有)</text>
+  <text x="250" y="650" class="small-text">  // ... 可能有更多相同料號</text>
+  <text x="250" y="670" class="small-text">]</text>
+  
+  <!-- 決策點 -->
+  <polygon points="700,540 800,590 700,640 600,590" class="decision"/>
+  <text x="700" y="595" class="text">找到資料？</text>
+  
+  <!-- 沒找到的路徑 -->
+  <path d="M 600 590 L 400 590 L 400 700" class="arrow"/>
+  <text x="500" y="580" class="label">否</text>
+  
+  <rect x="250" y="700" width="300" height="80" class="database" rx="5"/>
+  <text x="400" y="725" class="text">嘗試不區分大小寫查詢</text>
+  <text x="400" y="745" class="small-text">WHERE LOWER(Partnumber) = LOWER(?)</text>
+  <text x="400" y="765" class="small-text">如果還是沒有，返回空結果</text>
+  
+  <!-- 找到的路徑 -->
+  <path d="M 800 590 L 1000 590 L 1000 700" class="arrow"/>
+  <text x="850" y="580" class="label">是</text>
+  
+  <!-- 找出 exact_match -->
+  <rect x="850" y="700" width="300" height="100" class="process" rx="5"/>
+  <text x="1000" y="725" class="text">找出代表性原始料號</text>
+  <text x="1000" y="750" class="small-text">for part in data:</text>
+  <text x="1000" y="770" class="small-text">  if part.Partnumber == 'IRF540':</text>
+  <text x="1000" y="790" class="small-text">    exact_match = part</text>
+  
+  <path d="M 1000 800 L 1000 840" class="arrow"/>
+  
+  <!-- 資料庫查詢第二階段 -->
+  <rect x="750" y="840" width="500" height="140" class="database" rx="5"/>
+  <text x="1000" y="865" class="text">第二階段：模糊搜尋替代料</text>
+  <text x="1000" y="890" class="small-text">封裝處理：PowerFLAT™ 5x6 → PowerFLAT%5x6</text>
+  <text x="1000" y="915" class="small-text">SQL: WHERE Transistor_Polarity = ?</text>
+  <text x="1000" y="935" class="small-text">AND Package_Case LIKE ? (使用 % 模糊匹配)</text>
+  <text x="1000" y="955" class="small-text">AND Number_of_Channels = ?</text>
+  <text x="1000" y="975" class="small-text">AND Partnumber &lt;&gt; 'IRF540' (排除原始料號)</text>
+  
+  <path d="M 1000 980 L 1000 1020" class="arrow"/>
+  
+  <!-- 合併資料 -->
+  <rect x="750" y="1020" width="500" height="100" class="process" rx="5"/>
+  <text x="1000" y="1045" class="text">將替代料加入同一個 data 陣列</text>
+  <text x="1000" y="1070" class="small-text">for row in alt_results:</text>
+  <text x="1000" y="1090" class="small-text">  if row.Partnumber not in existing_partnumbers:</text>
+  <text x="1000" y="1110" class="small-text">    data.append(row) // 加入同一陣列</text>
+  
+  <path d="M 1000 1120 L 1000 1160" class="arrow"/>
+  
+  <!-- 最終資料結構 -->
+  <rect x="750" y="1160" width="500" height="160" class="data-structure" rx="5"/>
+  <text x="1000" y="1185" class="text">回傳的完整資料結構：</text>
+  <text x="1000" y="1210" class="small-text">return {</text>
+  <text x="1000" y="1230" class="small-text">  data: [ // 所有資料在同一陣列</text>
+  <text x="1000" y="1250" class="small-text">    {Partnumber: "IRF540", ...}, // 原始料號</text>
+  <text x="1000" y="1270" class="small-text">    {Partnumber: "IRF540", ...}, // 可能有第2筆</text>
+  <text x="1000" y="1290" class="small-text">    {Partnumber: "IRFZ44N", ...}, // 替代料</text>
+  <text x="1000" y="1310" class="small-text">    ... ], count: 15, searched_part: "IRF540" }</text>
+  
+  <!-- 箭頭回到前端 -->
+  <path d="M 750 1240 L 500 1240 L 500 1340" class="arrow"/>
+  <text x="600" y="1230" class="label">JSON 回應</text>
+  
+  <!-- 前端接收處理 -->
+  <rect x="300" y="1340" width="400" height="120" class="process" rx="5"/>
+  <text x="500" y="1365" class="text">app.js: displayResults(data)</text>
+  <text x="500" y="1390" class="small-text">從混合的 data.data 中過濾原始料號：</text>
+  <text x="500" y="1410" class="small-text">searchedPartRows = data.data.filter(row =></text>
+  <text x="500" y="1430" class="small-text">  row.Partnumber.toLowerCase() === 'irf540')</text>
+  <text x="500" y="1450" class="small-text">// 前端自行判斷有幾筆相同料號</text>
+  
+  <path d="M 500 1460 L 500 1500" class="arrow"/>
+  
+  <!-- 決策點：檢查相同料號數量 -->
+  <polygon points="500,1500 600,1550 500,1600 400,1550" class="decision"/>
+  <text x="500" y="1545" class="text">searchedPartRows</text>
+  <text x="500" y="1565" class="text">.length > 1?</text>
+  
+  <!-- 多筆相同料號的處理 -->
+  <path d="M 400 1550 L 200 1550" class="arrow"/>
+  <text x="300" y="1540" class="label">是（多筆）</text>
+  
+  <rect x="50" y="1500" width="300" height="100" class="process" rx="5"/>
+  <text x="200" y="1525" class="text">displayMultipleOriginalParts()</text>
+  <text x="200" y="1545" class="small-text">1. 顯示"找到X筆相同料號"警告</text>
+  <text x="200" y="1565" class="small-text">2. 為每筆創建獨立資訊卡片</text>
+  <text x="200" y="1585" class="small-text">3. 完全跳過替代料處理</text>
+  
+  <path d="M 200 1600 L 200 1900" class="arrow"/>
+  <text x="215" y="1750" class="label">直接結束</text>
+  
+  <!-- 正常處理路徑 -->
+  <path d="M 600 1550 L 800 1550 L 800 1620" class="arrow"/>
+  <text x="700" y="1540" class="label">否（0或1筆）</text>
+  
+  <rect x="650" y="1620" width="400" height="140" class="process" rx="5"/>
+  <text x="850" y="1645" class="text">處理替代料</text>
+  <text x="850" y="1665" class="small-text">1. 從 data.data 排除原始料號</text>
+  <text x="850" y="1685" class="small-text">2. normalizePackageName() 標準化封裝</text>
+  <text x="850" y="1705" class="small-text">3. calculateSimilarity() 計算相似度</text>
+  <text x="850" y="1725" class="small-text">4. 篩選 ≥60% 並排序</text>
+  <text x="850" y="1745" class="small-text">5. 只取前10筆最相似</text>
+  
+  <path d="M 650 1690 L 500 1690" class="arrow"/>
+  
+  <!-- 相似度計算細節 -->
+  <rect x="300" y="1640" width="350" height="100" class="process" rx="5"/>
+  <text x="475" y="1665" class="text">相似度評分規則</text>
+  <text x="475" y="1685" class="small-text">硬性條件(60分)：極性、封裝、通道數相同</text>
+  <text x="475" y="1705" class="small-text">Vds≥原值, Id≥原值</text>
+  <text x="475" y="1725" class="small-text">軟性評分(40分)：Rds、Vgs、Qg、ESD</text>
+  
+  <!-- 最終顯示 -->
+  <path d="M 200 1900 L 500 1900" class="arrow"/>
+  <path d="M 850 1760 L 850 1900 L 500 1900" class="arrow"/>
+  <path d="M 475 1740 L 475 1900 L 500 1900" class="arrow"/>
+  
+  <rect x="350" y="1880" width="300" height="60" class="box" rx="5"/>
+  <text x="500" y="1905" class="text">使用者介面更新完成</text>
+  <text x="500" y="1925" class="small-text">顯示原始料號資訊 + 替代料表格</text>
+</svg>

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MOSFET 替代料線上查詢 AI平台 - 快速查找MOSFET替代元件">
+    <title>MOSFET 替代料線上查詢 AI平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* 主色調設置 - 紫色品牌風格 */
+        :root {
+            --primary-color: #6f42c1;
+            --primary-light: #9a7dd6;
+            --primary-dark: #5a3799;
+            --accent-color: #20c997;
+            --text-color: #495057;
+            --bg-light: #f8f9fa;
+        }
+        
+        /* 減少動畫效果 */
+        @media (prefers-reduced-motion: reduce) {
+            .spinner {
+                animation: none;
+            }
+            
+            .search-btn:hover {
+                transform: none;
+            }
+        }
+        
+        body {
+            color: var(--text-color);
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* 跳至主要內容連結 (無障礙) */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary-color);
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            border-radius: 0 0 4px 0;
+            z-index: 100;
+        }
+        
+        .skip-link:focus {
+            top: 0;
+        }
+        
+        /* 頂部區域 */
+        .header-section {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            max-height: 100px;
+        }
+        
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #000000;
+            margin: 0;
+        }
+        
+        /* 主要搜索表單 */
+        .search-card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .search-title {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.15rem;
+        }
+        
+        /* 搜索表單對齊調整 */
+        .search-form .form-control {
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            padding: 10px 15px;
+            font-size: 1rem;
+            height: 42px; /* 固定高度確保對齊 */
+        }
+        
+        .search-form .form-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
+        }
+        
+        .search-btn, .btn-outline-secondary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s;
+            height: 42px; /* 與輸入框相同高度 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-outline-secondary {
+            background-color: transparent;
+            color: #6c757d;
+            border-color: #6c757d;
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .search-btn:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .search-btn:focus {
+            outline: 2px solid var(--primary-light);
+            outline-offset: 2px;
+        }
+        
+        /* 結果區域 */
+        .result-card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .result-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 18px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .result-body {
+            padding: 15px;
+        }
+        
+        /* 搜索結果卡片 */
+        .part-info-card {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .part-info-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        /* 結果表格 */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        
+        .result-table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 10px;
+            text-align: left;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .result-table tr:nth-child(even) {
+            background-color: rgba(111, 66, 193, 0.05);
+        }
+        
+        .result-table tr:hover {
+            background-color: rgba(111, 66, 193, 0.1);
+        }
+        
+        .result-table td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        /* 參數比較樣式 */
+        .better-param {
+            color: #198754;
+            font-weight: normal;
+        }
+        
+        .worse-param {
+            color: #dc3545;
+            font-weight: normal;
+        }
+        
+        /* 相似度指示器 */
+        .similarity-badge {
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-weight: 600;
+            display: inline-block;
+            text-align: center;
+            min-width: 50px;
+            font-size: 0.85rem;
+        }
+        
+        .similarity-high {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .similarity-medium {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+        
+        .similarity-low {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+        
+        /* 加載指示器 */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 聯絡人資訊 */
+        .contact-info {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-size: 0.9rem;
+            z-index: 1000;
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .contact-info strong {
+            color: var(--primary-color);
+        }
+        
+        /* 視覺狀態回饋 */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .app-title {
+                font-size: 1.2rem;
+                margin-top: 5px;
+            }
+            
+            .search-card, .result-card {
+                padding: 15px;
+            }
+            
+            .table-responsive {
+                font-size: 0.9rem;
+            }
+            
+            .contact-info {
+                font-size: 0.8rem;
+                padding: 8px 12px;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+        
+        /* 高對比度模式支援 */
+        @media (prefers-contrast: high) {
+            .search-btn {
+                border: 2px solid currentColor;
+            }
+            
+            .form-control:focus {
+                outline: 3px solid var(--primary-color);
+            }
+        }
+        
+        /* 表單列對齊 */
+        .search-form .row {
+            align-items: flex-end;
+        }
+        
+        .search-form .col-md-6 {
+            margin-bottom: 0;
+        }
+        
+        .search-form .col-md-3 {
+            margin-bottom: 0;
+            padding-bottom: 1.75rem; /* 補償 form-text 的高度 */
+        }
+        
+        @media (max-width: 768px) {
+            .search-form .col-md-3 {
+                padding-bottom: 0;
+                margin-top: 1rem;
+            }
+        }
+        
+        .card-header {
+            padding: 0.5rem 1rem !important;
+            font-size: 0.95rem;
+        }
+        
+        .card-body {
+            padding: 0.75rem !important;
+            font-size: 0.85rem;
+        }
+        
+        .card-body .row {
+            margin-bottom: 0.25rem !important;
+        }
+        
+        /* 調整原始料號資訊區塊 */
+        .part-info-card .row {
+            margin-bottom: 0.5rem !important;
+        }
+        
+        .part-info-card strong {
+            font-size: 0.9rem;
+        }
+        
+        /* 製造商展示區域 */
+        .suppliers-section {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+        }
+        
+        .suppliers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 20px;
+            align-items: center;
+            justify-items: center;
+        }
+        
+        .supplier-logo {
+            width: 100px;
+            height: 50px;
+            object-fit: contain;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .supplier-logo:hover {
+            transform: scale(1.1);
+        }
+        
+        .supplier-item {
+            position: relative;
+            width: 110px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .supplier-fallback {
+            display: none !important; /* 永遠隱藏文字框 */
+        }
+        
+        @media (max-width: 768px) {
+            .suppliers-grid {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+                gap: 15px;
+            }
+            
+            .supplier-logo {
+                width: 80px;
+                height: 40px;
+            }
+            
+            .supplier-item {
+                width: 80px;
+                height: 40px;
+            }
+        }
+		
+		/* 資料庫統計樣式 */
+        .database-stats {
+            font-size: 1.3rem;
+        }
+
+        .database-stats .badge {
+            padding: 12px 25px;
+            font-weight: 500;
+            background-color: var(--primary-color) !important;
+        }
+
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .database-stats {
+                display: none; /* 手機版隱藏，避免擁擠 */
+            }
+        }
+		
+		/* Id 類型標籤樣式 */
+        .id-type-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            margin-left: 5px;
+            font-size: 0.75rem;
+            border-radius: 3px;
+            font-weight: normal;
+        }
+
+        .id-type-tc {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .id-type-ta {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        /* 表格中的 Id 標題樣式 */
+        .table th.id-column {
+            min-width: 120px;
+        }
+
+        /* 卡片中的 Id 標籤樣式 */
+       .id-label {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .id-label .id-value {
+            margin-left: 5px;
+        }
+
+        /* 在小螢幕上調整表格字體大小 */
+        @media (max-width: 992px) {
+            .result-table {
+                font-size: 0.8rem;
+            }
+    
+            .result-table th,
+            .result-table td {
+                padding: 4px 6px;
+            }
+    
+            .id-type-badge {
+                font-size: 0.7rem;
+                padding: 1px 4px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .result-table {
+                font-size: 0.75rem;
+            }
+        }
+		
+		/* 新增：進階查詢按鈕樣式 */
+        .btn-info {
+            background-color: #17a2b8;
+            border-color: #17a2b8;
+            color: white;
+            padding: 10px 30px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-info:hover {
+            background-color: #138496;
+            border-color: #117a8b;
+            transform: translateY(-1px);
+        }
+
+        /* Modal 全螢幕優化 */
+        .modal-fullscreen .modal-body {
+            padding: 0;
+            overflow: hidden;
+        }
+		
+		/* 新增：勾選按鈕樣式 */
+        .select-part-radio {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .select-part-label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .select-part-label:hover {
+            color: var(--primary-dark);
+        }
+
+        /* 查詢替代料按鈕樣式 */
+        .find-alternatives-btn {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+            padding: 10px 30px;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .find-alternatives-btn:hover {
+            background-color: #1ba47e;
+            border-color: #1ba47e;
+            transform: translateY(-1px);
+        }
+
+        .find-alternatives-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <!-- 跳至主要內容連結 -->
+    <a href="#main-content" class="skip-link">跳至主要內容</a>
+    
+    <!-- 頂部標題區域 -->
+    <header class="header-section" role="banner">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <img src="/static/WTF.png" alt="WT Microelectronics 公司標誌" class="logo">
+                </div>
+                <div class="col-md-6 text-center">
+                    <h1 class="app-title m-0">MOSFET 替代料線上查詢AI平台</h1>
+                </div>
+                <div class="col-md-3 text-end">
+                    <div class="database-stats">
+                        <span class="badge bg-primary">
+                            <i class="fas fa-database"></i> 
+                            資料庫總筆數：<span id="totalRecords">載入中...</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="container">
+        <!-- 支援的 MOSFET 製造商 -->
+        <section class="suppliers-section" aria-label="支援的 MOSFET 製造商">
+            <div class="suppliers-grid">
+                <!-- Diodes -->
+                <div class="supplier-item">
+                    <img src="/static/diodes_logo.png" 
+                         alt="Diodes" 
+                         class="supplier-logo"
+                         title="Diodes Incorporated">
+                </div>
+                
+                <!-- Infineon -->
+                <div class="supplier-item">
+                    <img src="/static/infineon_logo.png" 
+                         alt="Infineon" 
+                         class="supplier-logo"
+                         title="Infineon Technologies">
+                </div>
+                
+                <!-- IXYS -->
+                <div class="supplier-item">
+                    <img src="/static/IXYS_logo.png" 
+                         alt="IXYS" 
+                         class="supplier-logo"
+                         title="IXYS Corporation">
+                </div>
+                
+                <!-- Nexperia -->
+                <div class="supplier-item">
+                    <img src="/static/nexperia_logo.png" 
+                         alt="Nexperia" 
+                         class="supplier-logo"
+                         title="Nexperia">
+                </div>
+                
+                <!-- ONSemi -->
+                <div class="supplier-item">
+                    <img src="/static/onsemi_logo.png" 
+                         alt="ONSemi" 
+                         class="supplier-logo"
+                         title="ON Semiconductor">
+                </div>
+                
+                <!-- Panjit -->
+                <div class="supplier-item">
+                    <img src="/static/panjit_logo.png" 
+                         alt="Panjit" 
+                         class="supplier-logo"
+                         title="Panjit International">
+                </div>
+                
+                <!-- STMicroelectronics -->
+                <div class="supplier-item">
+                    <img src="/static/ST_logo.png" 
+                         alt="STMicroelectronics" 
+                         class="supplier-logo"
+                         title="STMicroelectronics">
+                </div>
+                
+                <!-- Vishay -->
+                <div class="supplier-item">
+                    <img src="/static/vishay_logo.png" 
+                         alt="Vishay" 
+                         class="supplier-logo"
+                         title="Vishay Intertechnology">
+                </div>
+                
+                <!-- Wolfspeed -->
+                <div class="supplier-item">
+                    <img src="/static/wolfspeed_logo.png" 
+                         alt="Wolfspeed" 
+                         class="supplier-logo"
+                         title="Wolfspeed">
+                </div>
+            </div>
+        </section>
+        
+        <!-- 搜索區域 -->
+        <section class="search-card" aria-labelledby="search-section-title">
+            <h2 id="search-section-title" class="search-title"><i class="fas fa-search" aria-hidden="true"></i> 料號查詢</h2>
+            <form class="search-form" role="search" aria-label="MOSFET 料號搜尋表單">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label for="manufacturerKeyword" class="form-label mb-2">請輸入MOSFET料號</label>
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="manufacturerKeyword" 
+                            name="partNumber"
+                            placeholder="例如：IRF540、2N7002、PHC21025..."
+                            aria-describedby="part-number-help"
+                            autocomplete="off"
+                            required
+                        >
+                        <div id="part-number-help" class="form-text">輸入您想查找替代料的MOSFET編號  (系統將顯示前10個最相似度的所有替代料)</div>
+                    </div>
+                    <div class="col-md-3 d-flex flex-column align-items-stretch">
+					    <!-- 新增進階查詢按鈕 -->
+						<button type="button" class="btn btn-info w-100" id="advancedSearchBtn" onclick="window.location.href='/advanced'">
+                           <i class="fas fa-cogs"></i> 進階查詢
+                        </button>
+                        <div class="d-flex align-items-end h-100 mt-2">
+                            <button type="submit" class="btn search-btn w-100" id="searchBtn" aria-label="開始查詢替代料">
+                                <i class="fas fa-search" aria-hidden="true"></i> 查詢替代料
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="button" class="btn btn-outline-secondary w-100" id="resetBtn" aria-label="重置搜尋表單">
+                            <i class="fas fa-undo" aria-hidden="true"></i> 重置
+                        </button>
+                    </div>
+                </div>
+               
+            </form>
+        </section>
+        
+        <!-- 搜索的原始料號信息卡片 -->
+        <section class="result-card" id="searchedPartCard" style="display:none;" aria-labelledby="original-part-title">
+            <h2 id="original-part-title" class="result-header">
+                <i class="fas fa-microchip" aria-hidden="true"></i> 原始料號詳細資訊
+            </h2>
+            <div class="result-body">
+                <div class="part-info-card" id="searchedPartInfo" role="region" aria-live="polite">
+                    <!-- 動態生成內容 -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- 搜索結果表格 -->
+        <section class="result-card" aria-labelledby="results-title">
+            <h2 id="results-title" class="result-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="fas fa-list" aria-hidden="true"></i> 替代料查詢結果
+                        <span id="resultsCount" class="badge bg-light text-dark ms-2" aria-live="polite" aria-atomic="true">0</span>
+                    </div>
+                </div>
+            </h2>
+            <div class="result-body">
+			    <!-- 新增：製造商篩選器 -->
+                <div id="manufacturerFilter" class="mb-3 p-3 bg-light rounded" style="display:none;">
+                    <h6 class="mb-2"><i class="fas fa-filter"></i> 製造商篩選</h6>
+                    <div id="manufacturerCheckboxes" class="d-flex flex-wrap gap-3">
+                        <!-- 動態生成製造商選項 -->
+                    </div>
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-primary" onclick="window.mosfetApp.applyManufacturerFilter()">
+                            <i class="fas fa-check"></i> 套用篩選
+                        </button>
+                    </div>
+                </div>
+                <!-- 加載指示器 -->
+                <div id="loadingIndicator" class="loading-container d-none" role="status" aria-live="polite">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <p>正在搜尋替代料...</p>
+                </div>
+                
+                <!-- 錯誤訊息 -->
+                <div id="errorMessage" class="alert alert-danger d-none" role="alert" aria-live="assertive"></div>
+                
+                <!-- 結果表格 -->
+                <div class="table-responsive">
+                    <table class="table result-table" id="resultsTable" aria-label="MOSFET 替代料查詢結果">
+                        <caption class="visually-hidden">MOSFET 替代料的詳細規格比較表</caption>
+                        <thead>
+                            <tr id="tableHeaders"></tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                
+                <!-- 無結果時的提示 -->
+                <div id="noResults" class="text-center py-4 d-none" role="status">
+                    <p class="text-muted">暫無查詢結果，請輸入料號進行搜尋</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- 聯絡人資訊浮動區塊 -->
+    <aside class="contact-info" role="complementary" aria-label="系統維護聯絡資訊">
+        <strong>系統維護聯絡人：</strong>
+        <span>Bryan Sung / Jacko Chiu</span>
+    </aside>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 確保表單元素正確連接
+        document.addEventListener('DOMContentLoaded', function() {
+            // 驗證 label 和 input 的連接
+            const label = document.querySelector('label[for="manufacturerKeyword"]');
+            const input = document.getElementById('manufacturerKeyword');
+            
+            if (label && input) {
+                console.log('Label 和 Input 元素已正確連接');
+                
+                // 添加表單提交處理
+                const form = document.querySelector('.search-form');
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    // 直接呼叫 app 的搜尋函數，而不是觸發按鈕點擊
+                    if (window.mosfetApp) {
+                        window.mosfetApp.searchDatabase();
+                    }
+                });
+            }
+            
+            // 重置按鈕功能
+            const resetBtn = document.getElementById('resetBtn');
+            resetBtn.addEventListener('click', function() {
+                input.value = '';
+                input.focus();
+                // 清空結果
+                document.getElementById('searchedPartCard').style.display = 'none';
+                document.getElementById('tableBody').innerHTML = '';
+                document.getElementById('resultsCount').textContent = '0';
+            });
+        });
+    </script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

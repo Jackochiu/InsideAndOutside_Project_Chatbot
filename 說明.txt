@@ -1,0 +1,70 @@
+這三個檔案 `app.py`、`index.html` 和 `app.js` 之間的關係如下，並說明它們是如何互相溝通的：
+
+---
+
+### 🧠 整體架構總覽
+
+| 元件           | 角色            | 聯繫方式                                                       |
+| ------------ | ------------- | ---------------------------------------------------------- |
+| `index.html` | 前端頁面 (UI)     | 呈現過濾器、表格結果與使用者互動介面                                         |
+| `app.js`     | 前端邏輯 (JS)     | 操作 DOM、向 Flask API 發送請求並處理回應                               |
+| `app.py`     | 後端伺服器 (Flask) | 提供 API (`/api/filter-options`, `/api/search`)，處理資料庫查詢與資料回傳 |
+
+---
+
+### 🔗 三者之間的互動流程
+
+1. **載入網頁 (`index.html`) 時：**
+
+   * 加載 `app.js`。
+   * `app.js` 的 constructor 會自動執行 `initializeApp()`，其中包含兩個動作：
+
+     * `loadFilterOptions()`：透過 AJAX (`fetch`) 呼叫 `GET /api/filter-options` → 請求由 `app.py` 回應，回傳各個下拉選單的選項。
+     * `searchDatabase()`：透過 `POST /api/search` 發送目前的過濾條件 → 由 `app.py` 查詢 SQL 資料庫並回傳符合條件的 MOSFET 清單。
+
+2. **使用者點擊「Search」或輸入過濾條件後：**
+
+   * `app.js` 會呼叫 `searchDatabase()`：
+
+     * 收集畫面上的所有篩選條件。
+     * 發送 `POST /api/search`，附帶 JSON 格式的篩選資料。
+     * 後端 `app.py` 中的 `@app.route('/api/search')` 處理請求，從資料庫查詢後回傳結果(把查詢到的資料填回POST)。
+     * `app.js` 再將結果渲染到表格中。
+
+3. **資料結構處理：**
+
+   * `app.py` 將 SQL 結果轉換為 JSON（欄位名稱 + 資料列）傳回。
+   * `app.js` 解析 JSON，依照使用者勾選的欄位顯示在結果表格中。
+
+---
+
+### 📦 Flask (app.py) 提供的 API 說明
+
+| API 路徑                | 方法   | 說明                 |
+| --------------------- | ---- | ------------------ |
+| `/`                   | GET  | 回傳 `index.html`    |
+| `/api/filter-options` | GET  | 回傳所有過濾條件下拉選單的選項    |
+| `/api/search`         | POST | 根據過濾條件查詢 MOSFET 資料 |
+| `/api/health`         | GET  | 健康檢查用，回傳伺服器狀態與時間戳  |
+
+---
+
+### 🧩 簡化互動範例流程
+
+1. **使用者開啟頁面** → `index.html` → 自動載入 `app.js`
+2. **`app.js` 發送** `/api/filter-options` → `app.py` 回傳下拉選單資料
+3. **使用者點擊搜尋** → `app.js` 組合條件 → 發送 `/api/search` 請求
+4. **`app.py` 搜尋 SQL 資料庫** → 回傳符合條件的 MOSFET 清單
+5. **`app.js` 顯示表格結果** → 使用者看到更新內容
+
+---
+
+### ✅ 總結
+
+* **`index.html`** 是 UI，負責顯示畫面。
+* **`app.js`** 是控制邏輯，負責操作畫面與呼叫後端 API。
+* **`app.py`** 是後端伺服器，接收 API 請求，查詢資料庫並回傳結果。
+
+三者合作完成一個互動式的 MOSFET 查詢系統。需要資料就跟 `app.py` 要，查詢結果再由 `app.js` 負責動態地更新 `index.html` 的內容。這就是典型的「前後端分工」的 Web 架構。
+
+如需我補圖解結構也可以告訴我。
